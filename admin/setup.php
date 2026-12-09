@@ -46,7 +46,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $key_ok = true;
-try { app_key_bytes(); } catch (Throwable $e) { $key_ok = false; }
+$key_problem = '';
+try { app_key_bytes(); } catch (Throwable $e) {
+    $key_ok = false;
+    $raw = cfg('app_key');
+    if (!is_string($raw) || $raw === '' || $raw === 'CHANGE-ME') {
+        $key_problem = 'The site still sees app_key as empty or CHANGE-ME, so the saved file hasn\'t been picked up. Check you edited tjm-config.php in domains/tjm.creativetap.co.uk/ (not inside public_html) and saved it. If you did, wait a minute and reload: the server can cache the old file briefly.';
+    } elseif ($raw !== trim($raw)) {
+        $key_problem = 'The key has a space or line break before or after it. Remove it so the key sits directly between the quotes.';
+    } elseif (base64_decode($raw, true) === false) {
+        $key_problem = 'The key contains characters that shouldn\'t be there (' . strlen($raw) . ' characters found). It should be 44 characters ending in "=". Copy it again from the box below.';
+    } else {
+        $key_problem = 'The key is incomplete (' . strlen($raw) . ' characters, it should be 44 ending in "="). Part of it was probably cut off when copying. Click in the box below, select all, copy, and paste again.';
+    }
+    if (function_exists('opcache_invalidate')) {
+        foreach (get_included_files() as $f) if (str_ends_with($f, 'tjm-config.php')) @opcache_invalidate($f, true);
+    }
+}
 
 admin_header('Setup');
 ?>
@@ -55,6 +71,8 @@ admin_header('Setup');
   <?php if (!$key_ok && !$done): ?>
     <div class="flash warn">
       <strong>Step 1: add your encryption key.</strong> Copy this into <code>'app_key' =&gt;</code> in tjm-config.php, save, and keep a copy in your password manager. Then reload this page.
+      <?php if ($key_problem && cfg('app_key') !== 'CHANGE-ME'): ?><p style="margin:10px 0 0;color:#8a2c2c"><strong>Why it's not working yet:</strong> <?= h($key_problem) ?></p>
+      <?php elseif ($key_problem): ?><p style="margin:10px 0 0;font-weight:400"><?= h($key_problem) ?></p><?php endif; ?>
       <input readonly value="<?= h(base64_encode(random_bytes(32))) ?>" style="margin-top:10px;font-family:monospace;font-size:14px">
       <span class="hint" style="display:block;margin-top:6px;font-weight:400">Generated on your server just now. It's different every time you load this page, so only the one you save counts.</span>
     </div>
