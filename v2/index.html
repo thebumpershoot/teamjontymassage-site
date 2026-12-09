@@ -60,10 +60,33 @@ h2.disp{font-size:clamp(44px,7vw,96px)}
 .hero{position:relative;min-height:100svh;display:grid;align-content:end;padding:110px 0 clamp(36px,5vw,64px);overflow:hidden;isolation:isolate}
 .hero::before{content:"";position:absolute;inset:0;z-index:-2;background:url('https://teamjontymassage.com/wp-content/uploads/2026/08/Oxfordshire-Runner-on-Riverside-Path-%E2%80%94-Team-Jonty-Massage.jpg') center 40%/cover;opacity:.28;filter:grayscale(1) contrast(1.1)}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,12,13,.5),rgba(11,12,13,.2) 40%,var(--bg) 96%)}
-.big{font-size:clamp(68px,15.5vw,236px);background:url('https://teamjontymassage.com/wp-content/uploads/2026/08/Footballers-Training-at-Golden-Hour-%E2%80%94-Team-Jonty-Massage.jpg') center 35%/cover,var(--ink);-webkit-background-clip:text;background-clip:text;color:transparent;animation:pan 18s ease-in-out infinite alternate}
+.title{position:relative}
+.big{font-size:clamp(68px,15.5vw,236px);color:var(--ink)}
 .big span{display:block}
-.big .gr{background:none;-webkit-text-fill-color:var(--green);color:var(--green)}
-@keyframes pan{to{background-position:center 65%,0 0}}
+.big .gr{color:var(--green)}
+/* 1. Words slam in one after another */
+.l{opacity:0;transform:translateY(.3em) scaleY(1.3);transform-origin:50% 100%;animation:slam .55s cubic-bezier(.2,1.5,.4,1) forwards}
+.l2{animation-delay:.18s}.l3{animation-delay:.36s}
+@keyframes slam{to{opacity:1;transform:none}}
+/* 2. Photo fill cycles through the sports inside the letters */
+.fills{position:absolute;inset:0;pointer-events:none}
+.fill{position:absolute;inset:0;margin:0;background:var(--img) center 30%/cover;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;opacity:0;transition:opacity 1.2s ease}
+.fill .ph{visibility:hidden}
+.fill.on{opacity:1;animation:pan 6.5s ease-out forwards}
+@keyframes pan{to{background-position:center 62%}}
+.now{position:absolute;top:.6em;right:0;display:grid;gap:8px;justify-items:end;font-weight:700;font-size:14px;color:var(--mute);opacity:0;transition:opacity .6s}
+.now.show{opacity:1}
+.now b{color:var(--ink);font-size:clamp(15px,1.4vw,18px)}
+.bar{width:120px;height:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--green);transform:scaleX(0);transform-origin:0 50%}
+.bar i.run{animation:fillbar 5s linear forwards}
+@keyframes fillbar{to{transform:scaleX(1)}}
+/* Text and buttons rise in after the headline */
+.rise{opacity:0;transform:translateY(18px);animation:rise .7s ease forwards;animation-delay:.75s}
+.facts.rise{animation-delay:.95s}
+@keyframes rise{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.l,.rise{opacity:1;transform:none}}
+@media(max-width:600px){.now{top:.35em}.bar{width:80px}}
 .hero-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-top:28px}
 .hero-row p{font-size:clamp(17px,1.6vw,20px);margin:0;max-width:44ch}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}
@@ -73,15 +96,25 @@ h2.disp{font-size:clamp(44px,7vw,96px)}
 </style>
 <section class="hero" aria-label="Sports massage in Abingdon">
   <div class="wrap">
-    <h1 class="disp big"><span>Sports</span><span>Massage</span><span class="gr">Abingdon</span></h1>
-    <div class="hero-row">
+    <div class="title">
+      <h1 class="disp big"><span class="l l1">Sports</span><span class="l l2">Massage</span><span class="l l3 gr">Abingdon</span></h1>
+      <div class="fills" id="fills" aria-hidden="true">
+        <div class="disp big fill" data-name="Football" style="--img:url('https://teamjontymassage.com/wp-content/uploads/2026/08/Footballers-Training-at-Golden-Hour-%E2%80%94-Team-Jonty-Massage.jpg')"><span>Sports</span><span>Massage</span><span class="ph">Abingdon</span></div>
+        <div class="disp big fill" data-name="Running" style="--img:url('https://teamjontymassage.com/wp-content/uploads/2026/08/Oxfordshire-Runner-on-Riverside-Path-%E2%80%94-Team-Jonty-Massage.jpg')"><span>Sports</span><span>Massage</span><span class="ph">Abingdon</span></div>
+        <div class="disp big fill" data-name="Swimming" style="--img:url('https://teamjontymassage.com/wp-content/uploads/2026/08/Swimmer-at-White-Horse-Leisure-Centre-%E2%80%94-Team-Jonty-Massage.jpg')"><span>Sports</span><span>Massage</span><span class="ph">Abingdon</span></div>
+        <div class="disp big fill" data-name="Post-training" style="--img:url('https://teamjontymassage.com/wp-content/uploads/2026/08/Abingdon-Athletes-Post-Training-%E2%80%94-Team-Jonty-Massage.jpg')"><span>Sports</span><span>Massage</span><span class="ph">Abingdon</span></div>
+        <div class="disp big fill" data-name="Match day" style="--img:url('https://teamjontymassage.com/wp-content/uploads/2026/08/Footballers-After-Training-at-Golden-Hour-%E2%80%94-Team-Jonty-Massage.jpg')"><span>Sports</span><span>Massage</span><span class="ph">Abingdon</span></div>
+      </div>
+      <div class="now" id="now" aria-hidden="true"><b id="now-name">Football</b><span class="bar"><i id="now-bar"></i></span></div>
+    </div>
+    <div class="hero-row rise">
       <p>For runners, footballers, swimmers and gym-goers who want to train harder, recover faster and stop the same injury coming back.</p>
       <div class="ctas">
         <a class="btn g" href="https://wa.me/447542039366?text=Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20massage" target="_blank" rel="noopener">Book on WhatsApp</a>
         <a class="btn o" href="#pain">Where does it hurt?</a>
       </div>
     </div>
-    <div class="facts"><span><b>From £30</b></span><span><b>ITEC Level 4</b> sports massage</span><span><b>FHT</b> member</span><span>White Horse Leisure &amp; Tennis Centre</span></div>
+    <div class="facts rise"><span><b>From £30</b></span><span><b>ITEC Level 4</b> sports massage</span><span><b>FHT</b> member</span><span>White Horse Leisure &amp; Tennis Centre</span></div>
   </div>
 </section>
 
@@ -344,6 +377,25 @@ footer{padding:48px 0 28px;font-size:14px;color:var(--mute)}
   chips.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.id); });
   document.querySelectorAll('.views button').forEach(b => b.addEventListener('click', () => { view = b.dataset.v; active = areas.find(x => x.v === view).id; render(); }));
   render();
+
+  // Hero: cycle sport photos inside the headline letters
+  const fills = [...document.querySelectorAll('#fills .fill')];
+  const now = document.getElementById('now'), nowName = document.getElementById('now-name'), nowBar = document.getElementById('now-bar');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let f = -1;
+  const nextFill = () => {
+    if (f >= 0) fills[f].classList.remove('on');
+    f = (f + 1) % fills.length;
+    fills[f].classList.add('on');
+    nowName.textContent = fills[f].dataset.name;
+    nowBar.classList.remove('run'); void nowBar.offsetWidth; nowBar.classList.add('run');
+  };
+  if (fills.length) {
+    if (still) { fills[0].classList.add('on'); }
+    else {
+      setTimeout(() => { nextFill(); now.classList.add('show'); setInterval(nextFill, 5000); }, 1100);
+    }
+  }
 
   const top = document.getElementById('top');
   const onScroll = () => top.classList.toggle('solid', window.scrollY > 40);
