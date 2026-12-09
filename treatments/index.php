@@ -1,14 +1,15 @@
+<?php require __DIR__ . '/../app/public.php'; ?>
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pre and Post-Event Massage Abingdon | Team Jonty Massage</title>
-<meta name="description" content="Pre-event massage to prepare for races and matches, and post-event massage to recover. 30 minutes, £30, at White Horse Leisure Centre, Abingdon.">
-<link rel="canonical" href="https://teamjontymassage.com/pre-and-post-event-massage/">
-<meta property="og:title" content="Pre and Post-Event Massage Abingdon | Team Jonty Massage">
-<meta property="og:description" content="Pre-event massage to prepare for races and matches, and post-event massage to recover. 30 minutes, £30, at White Horse Leisure Centre, Abingdon.">
-<meta property="og:url" content="https://teamjontymassage.com/pre-and-post-event-massage/">
+<title>Massage Treatments &amp; Prices Abingdon | Team Jonty Massage</title>
+<meta name="description" content="Sports massage <?= h(price('sports-massage')) ?>, deep tissue <?= h(price('deep-tissue')) ?>, pre and post-event massage <?= h(prepost_price()) ?> and postural assessments at White Horse Leisure Centre, Abingdon.">
+<link rel="canonical" href="https://teamjontymassage.com/treatments/">
+<meta property="og:title" content="Massage Treatments &amp; Prices Abingdon | Team Jonty Massage">
+<meta property="og:description" content="Sports massage <?= h(price('sports-massage')) ?>, deep tissue <?= h(price('deep-tissue')) ?>, pre and post-event massage <?= h(prepost_price()) ?> and postural assessments at White Horse Leisure Centre, Abingdon.">
+<meta property="og:url" content="https://teamjontymassage.com/treatments/">
 <meta property="og:image" content="https://teamjontymassage.com/wp-content/uploads/2026/08/Footballers-Training-at-Golden-Hour-%E2%80%94-Team-Jonty-Massage.jpg">
 <link rel="icon" href="https://teamjontymassage.com/wp-content/uploads/2024/03/Team-Jonty-FAVICON.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,27 +26,17 @@
   </div>
 </header>
 <main>
-<section class="phero" style="--img:url('https://teamjontymassage.com/wp-content/uploads/2026/08/Oxfordshire-Runner-on-Riverside-Path-%E2%80%94-Team-Jonty-Massage.jpg')">
+<section class="phero" style="--img:url('https://teamjontymassage.com/wp-content/uploads/2026/08/Footballers-After-Training-at-Golden-Hour-%E2%80%94-Team-Jonty-Massage.jpg')">
   <div class="wrap">
-    <p class="crumbs"><a href="/">Home</a> / Treatments / Pre &amp; post-event</p>
-    <h1 class="disp">Pre &amp; post<br><span class="gr">event</span></h1>
-    <p class="lead">Short, focused sessions to get you ready for race or match day, and to help you bounce back afterwards.</p>
-    <div class="pills"><span class="pill"><b>£30</b> · 30 min</span><span class="pill">Race and match day</span><span class="pill">White Horse Leisure Centre</span></div>
+    <p class="crumbs"><a href="/">Home</a> / Treatments</p>
+    <h1 class="disp">Treatments<br><span class="gr">&amp; prices</span></h1>
+    <p class="lead">Every session is built around your sport, your training load and what's bothering you. No payment is taken when you book.</p>
+    
   </div>
 </section>
 <section class="band">
   <div class="wrap">
-    <div class="cols"><div class="prose"><h2>Pre-event massage</h2>
-<p>A short massage before an event that prepares your body and mind for activity. It gets the blood flowing, warms the body up and helps you feel mentally ready.</p>
-<p>It works best about 2 hours before your event, but can also be effective up to 2 days beforehand.</p>
-<ul class="ticks"><li>Warms up muscles</li><li>Increases blood flow</li><li>Decreases muscle tension</li><li>Improves range of motion</li><li>Sharpens focus</li><li>Reduces injury risk</li><li>Boosts confidence</li><li>Improves flexibility</li></ul>
-<h2>Post-event massage</h2>
-<p>Designed to help your body recover and relax after an event.</p>
-<p>Ideally done 30 minutes to 2 hours after exercise, but it can still be effective up to 3 days later.</p>
-<ul class="ticks"><li>Calms and relaxes the muscles</li><li>Prevents or lessens soreness</li><li>Relieves cramps and spasms</li><li>Helps ease post-exercise stiffness</li><li>Speeds up recovery</li><li>Reduces fatigue</li></ul></div><aside class="side"><h2>Pre or post-event</h2><div class="price">£30</div><p class="dur">30 minutes</p>
-<dl><dt>Where</dt><dd>White Horse Leisure &amp; Tennis Centre, Audlett Drive, Abingdon, OX14 3PJ</dd><dt>Payment</dt><dd>Cash or bank transfer. Nothing to pay when you book.</dd></dl>
-<a class="btn g" href="/contact-us/#book">Request a booking</a>
-<a class="btn o" href="https://wa.me/447542039366?text=Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20pre%2Fpost-event%20massage" target="_blank" rel="noopener">Book on WhatsApp</a></aside></div>
+    <div class="tcards"><a class="tcard" href="/sports-massage/"><h2>Sports massage</h2><span class="p"><?= h(price('sports-massage')) ?></span><span class="d"><?= h(dur('sports-massage')) ?></span><p>Targeted work on tight, overworked muscles to ease pain, restore movement and keep you training.</p><span class="go">Find out more →</span></a><a class="tcard" href="/deep-tissue/"><h2>Deep tissue</h2><span class="p"><?= h(price('deep-tissue')) ?></span><span class="d"><?= h(dur('deep-tissue')) ?></span><p>Slow, firm pressure for chronic pain, stiffness and long-held tension.</p><span class="go">Find out more →</span></a><a class="tcard" href="/pre-and-post-event-massage/"><h2>Pre &amp; post-event</h2><span class="p"><?= h(prepost_price()) ?></span><span class="d"><?= h(dur('pre-event')) ?></span><p>Get ready for race or match day, and recover faster afterwards.</p><span class="go">Find out more →</span></a><a class="tcard" href="/postural-assessment/"><h2>Postural assessment</h2><span class="p"><?= h(price('postural-assessment')) ?></span><span class="d"><?= h(dur('postural-assessment')) ?></span><p>Find the imbalances behind your pain. Included with your first sports massage.</p><span class="go">Find out more →</span></a></div><p class="small" style="margin-top:24px">Not sure which to choose? <a href="/#pain" style="color:var(--green2)">Tap where it hurts</a> on the body map, or <a href="/contact-us/" style="color:var(--green2)">ask me</a>.</p>
   </div>
 </section>
 <section class="band book" id="cta" aria-labelledby="book-title">

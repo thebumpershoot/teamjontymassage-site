@@ -1,14 +1,15 @@
+<?php require __DIR__ . '/../app/public.php'; ?>
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sports Massage Abingdon | Team Jonty Massage</title>
-<meta name="description" content="Sports massage in Abingdon for athletes and active people. Tailored treatment for tight muscles, recurring injuries and postural problems. 60 minutes, £55.">
-<link rel="canonical" href="https://teamjontymassage.com/sports-massage/">
-<meta property="og:title" content="Sports Massage Abingdon | Team Jonty Massage">
-<meta property="og:description" content="Sports massage in Abingdon for athletes and active people. Tailored treatment for tight muscles, recurring injuries and postural problems. 60 minutes, £55.">
-<meta property="og:url" content="https://teamjontymassage.com/sports-massage/">
+<title>Deep Tissue Massage Abingdon | Team Jonty Massage</title>
+<meta name="description" content="Deep tissue massage in Abingdon for chronic muscle pain, stiffness and tension. Slow, firm pressure on deeper muscle layers. <?= (int) tr('deep-tissue')['duration_min'] ?> minutes, <?= h(price('deep-tissue')) ?>.">
+<link rel="canonical" href="https://teamjontymassage.com/deep-tissue/">
+<meta property="og:title" content="Deep Tissue Massage Abingdon | Team Jonty Massage">
+<meta property="og:description" content="Deep tissue massage in Abingdon for chronic muscle pain, stiffness and tension. Slow, firm pressure on deeper muscle layers. <?= (int) tr('deep-tissue')['duration_min'] ?> minutes, <?= h(price('deep-tissue')) ?>.">
+<meta property="og:url" content="https://teamjontymassage.com/deep-tissue/">
 <meta property="og:image" content="https://teamjontymassage.com/wp-content/uploads/2026/08/Footballers-Training-at-Golden-Hour-%E2%80%94-Team-Jonty-Massage.jpg">
 <link rel="icon" href="https://teamjontymassage.com/wp-content/uploads/2024/03/Team-Jonty-FAVICON.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,30 +26,26 @@
   </div>
 </header>
 <main>
-<section class="phero" style="--img:url('https://teamjontymassage.com/wp-content/uploads/2026/08/Footballers-Training-at-Golden-Hour-%E2%80%94-Team-Jonty-Massage.jpg')">
+<section class="phero" style="--img:url('https://teamjontymassage.com/wp-content/uploads/2026/08/Abingdon-Athletes-Post-Training-%E2%80%94-Team-Jonty-Massage.jpg')">
   <div class="wrap">
-    <p class="crumbs"><a href="/">Home</a> / Treatments / Sports massage</p>
-    <h1 class="disp">Sports<br><span class="gr">massage</span></h1>
-    <p class="lead">Tailored treatment for athletes and anyone active, to treat and prevent sports or work-related injuries and postural imbalances.</p>
-    <div class="pills"><span class="pill"><b>£55</b> · 60 min</span><span class="pill">First visit includes free postural assessment</span><span class="pill">White Horse Leisure Centre</span></div>
+    <p class="crumbs"><a href="/">Home</a> / Treatments / Deep tissue</p>
+    <h1 class="disp">Deep tissue<br><span class="gr">massage</span></h1>
+    <p class="lead">Slow, firm pressure on the deeper layers of muscle and connective tissue, for tension that lighter massage won't shift.</p>
+    <div class="pills"><span class="pill"><b><?= h(price('deep-tissue')) ?></b> · <?= h(dur('deep-tissue')) ?></span><span class="pill">Chronic pain and stiffness</span><span class="pill">White Horse Leisure Centre</span></div>
   </div>
 </section>
 <section class="band">
   <div class="wrap">
     <div class="cols"><div class="prose"><h2>What it is</h2>
-<p>Sports massage is a specialised form of massage therapy that addresses the needs of not just athletes but of any active individual. Each treatment is tailored to you, with both of us working together towards the goal you came in with.</p>
-<p>A range of techniques is used to treat and prevent sports or work-related injuries and other postural imbalances.</p>
-<h2>Techniques I use</h2>
-<ul class="ticks"><li>Deep tissue massage</li><li>Soft tissue release</li><li>Myofascial release</li><li>Muscle stretching</li><li>Trigger point therapy</li><li>Myofascial cupping</li><li>Muscle energy technique</li><li>Compressions</li><li>Lymphatic drainage</li></ul>
+<p>Deep tissue massage uses slow, firm strokes and strong pressure to target the connective tissues and deeper layers of muscle. It's designed to release chronic muscle tension, break down adhesions (scar tissue), and reduce pain and stiffness.</p>
+<p>Firm pressure is focused on specific areas of tension, often using fingers, thumbs or forearms.</p>
 <h2>Who it helps</h2>
-<ul class="ticks"><li>Athletes and active people</li><li>People with chronic pain</li><li>People with repetitive strain injuries</li><li>People with reduced mobility</li></ul>
-<h2>Benefits</h2>
-<ul class="ticks"><li>Releases tension in muscles and fascia</li><li>Improves posture</li><li>Restores or increases mobility and flexibility</li><li>Pain relief</li><li>Faster recovery</li><li>Improved circulation</li><li>Better performance</li><li>Lower injury risk</li><li>Can reduce stress and anxiety</li><li>Better sleep</li></ul>
-<h2>Your first visit</h2>
-<p>Your first sports massage runs to 1 hour 15 minutes and includes a <a href="/postural-assessment/">postural assessment</a> at no extra cost, so we can build a treatment plan around what's actually causing the problem.</p></div><aside class="side"><h2>Sports massage</h2><div class="price">£55</div><p class="dur">60 minutes · first visit 75 min</p>
+<ul class="ticks"><li>Chronic muscle pain</li><li>Long-held stiffness and tension</li><li>Recovery from injuries</li><li>Sports-related muscle problems</li></ul>
+<h2>Not sure which to book?</h2>
+<p>If you're training regularly and want a mix of techniques, <a href="/sports-massage/">sports massage</a> is usually the better starting point. If you know you've got stubborn, deep-set tension, deep tissue is the one. Message me if you're unsure and I'll point you the right way.</p></div><aside class="side"><h2>Deep tissue massage</h2><div class="price"><?= h(price('deep-tissue')) ?></div><p class="dur"><?= (int) tr('deep-tissue')['duration_min'] ?> minutes</p>
 <dl><dt>Where</dt><dd>White Horse Leisure &amp; Tennis Centre, Audlett Drive, Abingdon, OX14 3PJ</dd><dt>Payment</dt><dd>Cash or bank transfer. Nothing to pay when you book.</dd></dl>
 <a class="btn g" href="/contact-us/#book">Request a booking</a>
-<a class="btn o" href="https://wa.me/447542039366?text=Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20sports%20massage" target="_blank" rel="noopener">Book on WhatsApp</a></aside></div>
+<a class="btn o" href="https://wa.me/447542039366?text=Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20deep%20tissue%20massage" target="_blank" rel="noopener">Book on WhatsApp</a></aside></div>
   </div>
 </section>
 <section class="band book" id="cta" aria-labelledby="book-title">

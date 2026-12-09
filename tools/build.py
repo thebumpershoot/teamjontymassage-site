@@ -9,7 +9,7 @@ import html, json, re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = (ROOT / 'v2' / 'index.html').read_text()
+SRC = (ROOT / 'tools' / 'src' / 'home.html').read_text()
 WA = 'https://wa.me/447542039366?text='
 WA_BOOK = WA + 'Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20massage'
 IMG = 'https://teamjontymassage.com/wp-content/uploads'
@@ -27,6 +27,12 @@ def reviews_html():
         f'<figure><div class="st" aria-label="5 stars">★★★★★</div><blockquote>{html.escape(t)}</blockquote><cite>{html.escape(n)} · Google review</cite></figure>'
         for n, t in REVIEWS)
     return f'<div class="rv">{cards}</div>'
+
+def PR(slug): return f"<?= h(price('{slug}')) ?>"
+def DU(slug): return f"<?= h(dur('{slug}')) ?>"
+def MIN(slug): return f"<?= (int) tr('{slug}')['duration_min'] ?>"
+FV = "<?= first_visit_min('sports-massage') ?>"
+PREPOST = "<?= h(prepost_price()) ?>"
 
 # ---------- CSS ----------
 styles = re.findall(r'<style>(.*?)</style>', SRC, re.S)
@@ -123,9 +129,10 @@ contact_js = r"""{
   if (form) {
     const msg = document.getElementById('book-msg');
     const btn = form.querySelector('button[type=submit]');
+    const tf = form.querySelector('[name=t]'); if (tf) tf.value = String(Date.now());
     const d = document.getElementById('b-date');
     if (d) { const t = new Date(); t.setMinutes(t.getMinutes() - t.getTimezoneOffset()); d.min = t.toISOString().slice(0, 10); }
-    const waText = fd => ['Hi Steve, booking request from the website:', 'Name: ' + fd.get('name'), 'Treatment: ' + fd.get('treatment'),
+    const waText = fd => ['Hi Steve, booking request from the website:', 'Name: ' + fd.get('name'), 'Treatment: ' + (form.querySelector('#b-treatment').selectedOptions[0] || {}).textContent,
       'Preferred: ' + (fd.get('date') || 'flexible') + ', ' + fd.get('time'), fd.get('phone') ? 'Phone: ' + fd.get('phone') : '', fd.get('message') || ''].filter(Boolean).join('\n');
     const show = (text, err, link) => { msg.textContent = text; msg.className = 'msg show' + (err ? ' err' : '');
       if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.className = 'btn g'; a.style.marginTop = '12px'; a.textContent = 'Send on WhatsApp instead'; msg.append(document.createElement('br'), a); } };
@@ -201,9 +208,12 @@ def head(title, desc, path, extra=''):
 {extra}</head>'''
 
 def write(path, content):
-    out = ROOT / path.strip('/') / 'index.html' if path != '/' else ROOT / 'index.html'
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(content)
+    folder = ROOT / path.strip('/') if path != '/' else ROOT
+    folder.mkdir(parents=True, exist_ok=True)
+    old = folder / 'index.html'
+    if old.exists(): old.unlink()
+    loader = "__DIR__ . '/app/public.php'" if path == '/' else "__DIR__ . '/../app/public.php'"
+    (folder / 'index.php').write_text(f"<?php require {loader}; ?>\n" + content)
 
 # ---------- Homepage ----------
 body = re.search(r'<body>(.*?)<script>', SRC, re.S).group(1)
@@ -213,17 +223,22 @@ body = re.sub(r'<section class="band book".*?</section>', BOOK_BAND.replace('id=
 body = re.sub(r'<!-- PLACEHOLDER: swap in real Google reviews.*?</div>\s*<p class="small">.*?</p>',
               '<h3 style="margin:48px 0 0;font-size:15px;color:var(--mute)">From Google reviews</h3>\n    ' + reviews_html() +
               '\n    <p class="small">The Instagram tiles are placeholders until the live feed widget goes in.</p>', body, flags=re.S)
-body = body.replace('href="/about-us/" style="margin-top:8px"', 'href="/about-us/" style="margin-top:8px"')
+for slug, dur_txt, price_txt in [('sports-massage','60 min','£55'),('deep-tissue','60 min','£60')]:
+    body = body.replace(f'<span class="dur">{dur_txt}</span><span class="price">{price_txt}</span>', f'<span class="dur">{DU(slug)}</span><span class="price">{PR(slug)}</span>', 1)
+body = body.replace('<span class="dur">30 min</span><span class="price">£30</span>', f'<span class="dur">{DU("pre-event")}</span><span class="price">{PR("pre-event")}</span>', 1)
+body = body.replace('<span class="dur">30 min</span><span class="price">£30</span>', f'<span class="dur">{DU("post-event")}</span><span class="price">{PR("post-event")}</span>', 1)
+body = body.replace('<b>From £30</b>', '<b>From <?= h(from_price()) ?></b>')
+body = body.replace('runs to 1 hour 15 minutes', f'runs to {FV} minutes')
+assert '£55' not in body and '£60' not in body, 'hard-coded price left on homepage'
 home_schema = {
     "@context": "https://schema.org", "@type": "HealthAndBeautyBusiness", "name": "Team Jonty Massage",
     "url": "https://teamjontymassage.com/", "telephone": "+447542039366", "email": "info@teamjontymassage.com",
-    "priceRange": "£30–£60",
-    "address": {"@type": "PostalAddress", "streetAddress": "White Horse Leisure & Tennis Centre, Audlett Drive",
+        "address": {"@type": "PostalAddress", "streetAddress": "White Horse Leisure & Tennis Centre, Audlett Drive",
                 "addressLocality": "Abingdon", "addressRegion": "Oxfordshire", "postalCode": "OX14 3PJ", "addressCountry": "GB"},
     "areaServed": ["Abingdon", "Oxfordshire"],
     "sameAs": ["https://www.instagram.com/teamjontymassage/", "https://www.facebook.com/profile.php?id=61560412177020"]}
 write('/', head('Sports Massage Abingdon | Team Jonty Massage',
-                'Sports and remedial massage at White Horse Leisure &amp; Tennis Centre, Abingdon. ITEC Level 4 therapist for Oxfordshire runners, footballers, swimmers and gym-goers. From £30.',
+                'Sports and remedial massage at White Horse Leisure &amp; Tennis Centre, Abingdon. ITEC Level 4 therapist for Oxfordshire runners, footballers, swimmers and gym-goers. From <?= h(from_price()) ?>.',
                 '/', f'<script type="application/ld+json">{json.dumps(home_schema, ensure_ascii=False)}</script>\n')
       + '\n<body>\n' + body.strip() + '\n<script src="/assets/js/site.js"></script>\n<script src="/assets/js/home.js"></script>\n</body>\n</html>\n')
 
@@ -278,7 +293,7 @@ IMG_AFTER = P + 'Footballers-After-Training-at-Golden-Hour-%E2%80%94-Team-Jonty-
 
 # Sports massage
 write('/sports-massage/', page('/sports-massage/', 'Sports Massage Abingdon | Team Jonty Massage',
-  'Sports massage in Abingdon for athletes and active people. Tailored treatment for tight muscles, recurring injuries and postural problems. 60 minutes, £55.',
+  'Sports massage in Abingdon for athletes and active people. Tailored treatment for tight muscles, recurring injuries and postural problems. ' + MIN('sports-massage') + ' minutes, ' + PR('sports-massage') + '.',
   'Treatments / Sports massage', 'Sports<br><span class="gr">massage</span>',
   'Tailored treatment for athletes and anyone active, to treat and prevent sports or work-related injuries and postural imbalances.',
   f'''<h2>What it is</h2>
@@ -291,13 +306,13 @@ write('/sports-massage/', page('/sports-massage/', 'Sports Massage Abingdon | Te
 <h2>Benefits</h2>
 {ticks(['Releases tension in muscles and fascia','Improves posture','Restores or increases mobility and flexibility','Pain relief','Faster recovery','Improved circulation','Better performance','Lower injury risk','Can reduce stress and anxiety','Better sleep'])}
 <h2>Your first visit</h2>
-<p>Your first sports massage runs to 1 hour 15 minutes and includes a <a href="/postural-assessment/">postural assessment</a> at no extra cost, so we can build a treatment plan around what's actually causing the problem.</p>''',
-  side_card('Sports massage', '£55', '60 minutes · first visit 75 min', 'Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20sports%20massage'),
-  img=IMG_FOOT, pills=pills('<b>£55</b> · 60 min', 'First visit includes free postural assessment', 'White Horse Leisure Centre')))
+<p>Your first sports massage runs to {FV} minutes and includes a <a href="/postural-assessment/">postural assessment</a> at no extra cost, so we can build a treatment plan around what's actually causing the problem.</p>''',
+  side_card('Sports massage', PR('sports-massage'), MIN('sports-massage') + ' minutes · first visit ' + FV + ' min', 'Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20sports%20massage'),
+  img=IMG_FOOT, pills=pills('<b>' + PR('sports-massage') + '</b> · ' + DU('sports-massage'), 'First visit includes free postural assessment', 'White Horse Leisure Centre')))
 
 # Deep tissue
 write('/deep-tissue/', page('/deep-tissue/', 'Deep Tissue Massage Abingdon | Team Jonty Massage',
-  'Deep tissue massage in Abingdon for chronic muscle pain, stiffness and tension. Slow, firm pressure on deeper muscle layers. 60 minutes, £60.',
+  'Deep tissue massage in Abingdon for chronic muscle pain, stiffness and tension. Slow, firm pressure on deeper muscle layers. ' + MIN('deep-tissue') + ' minutes, ' + PR('deep-tissue') + '.',
   'Treatments / Deep tissue', 'Deep tissue<br><span class="gr">massage</span>',
   'Slow, firm pressure on the deeper layers of muscle and connective tissue, for tension that lighter massage won\'t shift.',
   f'''<h2>What it is</h2>
@@ -307,12 +322,12 @@ write('/deep-tissue/', page('/deep-tissue/', 'Deep Tissue Massage Abingdon | Tea
 {ticks(['Chronic muscle pain','Long-held stiffness and tension','Recovery from injuries','Sports-related muscle problems'])}
 <h2>Not sure which to book?</h2>
 <p>If you're training regularly and want a mix of techniques, <a href="/sports-massage/">sports massage</a> is usually the better starting point. If you know you've got stubborn, deep-set tension, deep tissue is the one. Message me if you're unsure and I'll point you the right way.</p>''',
-  side_card('Deep tissue massage', '£60', '60 minutes', 'Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20deep%20tissue%20massage'),
-  img=IMG_GROUP, pills=pills('<b>£60</b> · 60 min', 'Chronic pain and stiffness', 'White Horse Leisure Centre')))
+  side_card('Deep tissue massage', PR('deep-tissue'), MIN('deep-tissue') + ' minutes', 'Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20deep%20tissue%20massage'),
+  img=IMG_GROUP, pills=pills('<b>' + PR('deep-tissue') + '</b> · ' + DU('deep-tissue'), 'Chronic pain and stiffness', 'White Horse Leisure Centre')))
 
 # Pre and post event
 write('/pre-and-post-event-massage/', page('/pre-and-post-event-massage/', 'Pre and Post-Event Massage Abingdon | Team Jonty Massage',
-  'Pre-event massage to prepare for races and matches, and post-event massage to recover. 30 minutes, £30, at White Horse Leisure Centre, Abingdon.',
+  'Pre-event massage to prepare for races and matches, and post-event massage to recover. ' + MIN('pre-event') + ' minutes, ' + PREPOST + ', at White Horse Leisure Centre, Abingdon.',
   'Treatments / Pre &amp; post-event', 'Pre &amp; post<br><span class="gr">event</span>',
   'Short, focused sessions to get you ready for race or match day, and to help you bounce back afterwards.',
   f'''<h2>Pre-event massage</h2>
@@ -323,14 +338,14 @@ write('/pre-and-post-event-massage/', page('/pre-and-post-event-massage/', 'Pre 
 <p>Designed to help your body recover and relax after an event.</p>
 <p>Ideally done 30 minutes to 2 hours after exercise, but it can still be effective up to 3 days later.</p>
 {ticks(['Calms and relaxes the muscles','Prevents or lessens soreness','Relieves cramps and spasms','Helps ease post-exercise stiffness','Speeds up recovery','Reduces fatigue'])}''',
-  side_card('Pre or post-event', '£30', '30 minutes', 'Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20pre%2Fpost-event%20massage'),
-  img=IMG_RUN, pills=pills('<b>£30</b> · 30 min', 'Race and match day', 'White Horse Leisure Centre')))
+  side_card('Pre or post-event', PREPOST, MIN('pre-event') + ' minutes', 'Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20pre%2Fpost-event%20massage'),
+  img=IMG_RUN, pills=pills('<b>' + PREPOST + '</b> · ' + DU('pre-event'), 'Race and match day', 'White Horse Leisure Centre')))
 
 # Postural assessment
 write('/postural-assessment/', page('/postural-assessment/', 'Postural Assessment Abingdon | Team Jonty Massage',
-  'Free 15-minute postural assessment in Abingdon. Find the muscle imbalances and weaknesses behind your pain. Included with your first sports massage.',
+  'Free ' + MIN('postural-assessment') + '-minute postural assessment in Abingdon. Find the muscle imbalances and weaknesses behind your pain. Included with your first sports massage.',
   'Treatments / Postural assessment', 'Postural<br><span class="gr">assessment</span>',
-  'A 15-minute check of how you stand and move, to find what\'s actually behind your pain. Free, with no obligation.',
+  'A ' + MIN('postural-assessment') + '-minute check of how you stand and move, to find what\'s actually behind your pain. Free, with no obligation.',
   f'''<h2>What happens</h2>
 <p>A postural assessment analyses your body alignment and how you move.</p>
 <p>Standing or sitting, the alignment of key joints such as your hips and shoulders is assessed. Muscle strength and range of motion tests then show how your muscles and joints are working together.</p>
@@ -338,21 +353,21 @@ write('/postural-assessment/', page('/postural-assessment/', 'Postural Assessmen
 <h2>What you get from it</h2>
 {ticks(['A clear idea of what\'s causing the problem','A sports massage plan tailored to you','Simple things you can do at home','No obligation to book anything else'])}
 <p>It's included free with your first <a href="/sports-massage/">sports massage</a>. You can also book one on its own, with no obligation to book further treatment.</p>''',
-  side_card('Postural assessment', 'Free', '15 minutes', 'Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20postural%20assessment'),
-  img=IMG_SWIM, pills=pills('<b>Free</b> · 15 min', 'No obligation', 'Included with first sports massage')))
+  side_card('Postural assessment', PR('postural-assessment'), MIN('postural-assessment') + ' minutes', 'Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20postural%20assessment'),
+  img=IMG_SWIM, pills=pills('<b>' + PR('postural-assessment') + '</b> · ' + DU('postural-assessment'), 'No obligation', 'Included with first sports massage')))
 
 # Treatments index
 TREAT = [
-    ('/sports-massage/', 'Sports massage', '£55', '60 min', 'Targeted work on tight, overworked muscles to ease pain, restore movement and keep you training.'),
-    ('/deep-tissue/', 'Deep tissue', '£60', '60 min', 'Slow, firm pressure for chronic pain, stiffness and long-held tension.'),
-    ('/pre-and-post-event-massage/', 'Pre &amp; post-event', '£30', '30 min', 'Get ready for race or match day, and recover faster afterwards.'),
-    ('/postural-assessment/', 'Postural assessment', 'Free', '15 min', 'Find the imbalances behind your pain. Included with your first sports massage.'),
+    ('/sports-massage/', 'Sports massage', PR('sports-massage'), DU('sports-massage'), 'Targeted work on tight, overworked muscles to ease pain, restore movement and keep you training.'),
+    ('/deep-tissue/', 'Deep tissue', PR('deep-tissue'), DU('deep-tissue'), 'Slow, firm pressure for chronic pain, stiffness and long-held tension.'),
+    ('/pre-and-post-event-massage/', 'Pre &amp; post-event', PREPOST, DU('pre-event'), 'Get ready for race or match day, and recover faster afterwards.'),
+    ('/postural-assessment/', 'Postural assessment', PR('postural-assessment'), DU('postural-assessment'), 'Find the imbalances behind your pain. Included with your first sports massage.'),
 ]
 cards = '<div class="tcards">' + ''.join(
     f'<a class="tcard" href="{u}"><h2>{n}</h2><span class="p">{p}</span><span class="d">{d}</span><p>{t}</p><span class="go">Find out more →</span></a>'
     for u, n, p, d, t in TREAT) + '</div>'
 write('/treatments/', page('/treatments/', 'Massage Treatments &amp; Prices Abingdon | Team Jonty Massage',
-  'Sports massage £55, deep tissue £60, pre and post-event massage £30 and free postural assessments at White Horse Leisure Centre, Abingdon.',
+  'Sports massage ' + PR('sports-massage') + ', deep tissue ' + PR('deep-tissue') + ', pre and post-event massage ' + PREPOST + ' and postural assessments at White Horse Leisure Centre, Abingdon.',
   'Treatments', 'Treatments<br><span class="gr">&amp; prices</span>',
   'Every session is built around your sport, your training load and what\'s bothering you. No payment is taken when you book.',
   cards + '<p class="small" style="margin-top:24px">Not sure which to choose? <a href="/#pain" style="color:var(--green2)">Tap where it hurts</a> on the body map, or <a href="/contact-us/" style="color:var(--green2)">ask me</a>.</p>',
@@ -398,7 +413,7 @@ FAQS = [
     ('What is your cancellation policy?', 'I need at least 24 hours\' notice. After that, full payment will be charged.'),
     ('What if I\'m running late?', 'Please call or message me as soon as possible. I\'ll do my best to give you your full appointment time, but this may not always be possible because of other bookings.'),
     ('Are there circumstances where you would decline treatment?', '<ul><li>I am not yet qualified for pregnancy or oncology massage.</li><li>If you currently have a fever, flu, covid or a bad cold, please rearrange your booking. These are contagious, and massage will make you feel worse.</li><li>If you have just had a vaccine, please wait 3 days.</li><li>Some medical conditions aren\'t suitable for massage, such as deep vein thrombosis, cardiovascular conditions, or if you are currently under medical investigation by a doctor.</li></ul>If you\'re unsure whether any of these apply to you, message or call me.'),
-    ('What is your privacy and data protection policy?', 'At your first appointment I\'ll need to take your personal information as part of your treatment consultation. This is a legal obligation. Your information will not be shared with any third parties. I won\'t add you to mailing lists or contact you unless it\'s about a current or future booking. Your data is destroyed after the period specified by my insurance.'),
+    ('What is your privacy and data protection policy?', 'At your first appointment I\'ll need to take your personal information as part of your treatment consultation. This is a legal obligation. Your information will not be shared with any third parties. I won\'t add you to mailing lists or contact you unless it\'s about a current or future booking. Your data is destroyed after the period specified by my insurance. If you request a booking online, your details are stored securely and only used to arrange your appointment, and you can ask me to delete them at any time.'),
 ]
 faq_html = '<div class="faq">' + ''.join(f'<details><summary>{q}</summary><div class="a">{a}</div></details>' for q, a in FAQS) + '</div>'
 faq_schema = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
@@ -410,8 +425,7 @@ write('/faqs/', page('/faqs/', 'FAQs | Sports Massage Abingdon | Team Jonty Mass
   faq_html, img=IMG_GROUP, extra_head=f'<script type="application/ld+json">{json.dumps(faq_schema, ensure_ascii=False)}</script>\n'))
 
 # Contact + booking
-TOPTS = ['Sports massage (60 min, £55)', 'Deep tissue massage (60 min, £60)', 'Pre-event massage (30 min, £30)', 'Post-event massage (30 min, £30)', 'Postural assessment (15 min, free)', 'Not sure yet']
-form = f'''<form class="bform" id="book-form" novalidate>
+form = f'''<form class="bform" id="book-form" method="post" action="/api/book.php" novalidate>
   <h2 id="book">Request a booking</h2>
   <p class="small">Choose a treatment and when suits you. I'll confirm your appointment, usually the same day. No payment is taken now.</p>
   <div class="r2">
@@ -419,7 +433,7 @@ form = f'''<form class="bform" id="book-form" novalidate>
     <label for="b-phone">Mobile<input id="b-phone" name="phone" type="tel" autocomplete="tel" required maxlength="30"></label>
   </div>
   <label for="b-email">Email<input id="b-email" name="email" type="email" autocomplete="email" required maxlength="150"></label>
-  <label for="b-treatment">Treatment<select id="b-treatment" name="treatment" required>{''.join(f'<option>{o}</option>' for o in TOPTS)}</select></label>
+  <label for="b-treatment">Treatment<select id="b-treatment" name="treatment" required><?php foreach (bookable_treatments() as $slug => $t): ?><option value="<?= h($slug) ?>"><?= h($t['name']) ?> (<?= (int) $t['duration_min'] ?> min, <?= h(money((int) $t['price_pence'])) ?>)</option><?php endforeach; ?><option value="not-sure">Not sure yet</option></select></label>
   <div class="r2">
     <label for="b-date">Preferred date (optional)<input id="b-date" name="date" type="date"></label>
     <label for="b-time">Preferred time<select id="b-time" name="time"><option>Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
@@ -428,8 +442,9 @@ form = f'''<form class="bform" id="book-form" novalidate>
   <label class="check" for="b-first"><input id="b-first" name="first_visit" type="checkbox" value="yes">This is my first visit</label>
   <label class="check" for="b-consent"><input id="b-consent" name="consent" type="checkbox" value="yes" required>I'm happy for Team Jonty Massage to use these details to arrange my appointment. They won't be shared or used for marketing.</label>
   <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+  <input type="hidden" name="t" value="">
   <button class="btn g" type="submit">Request booking</button>
-  <div class="msg" id="book-msg" role="status" aria-live="polite"></div>
+  <div class="msg<?= isset($_GET['booked']) ? ' show' : (isset($_GET['error']) ? ' show err' : '') ?>" id="book-msg" role="status" aria-live="polite"><?php if (isset($_GET['booked'])): ?>Thanks, your request is in. Steve will confirm your appointment, usually the same day.<?php elseif (isset($_GET['error'])): ?><?= h(mb_substr((string) $_GET['error'], 0, 200)) ?> You can also WhatsApp 07542 039366.<?php endif; ?></div>
 </form>'''
 contact_main = f'''<div class="cols">
 <div>{form}</div>
@@ -452,4 +467,4 @@ write('/contact-us/', page('/contact-us/', 'Book &amp; Contact | Sports Massage 
   contact_main, img=IMG_AFTER, pills=pills('<b>WhatsApp</b> 07542 039366', 'By appointment only', 'Abingdon OX14 3PJ'),
   scripts='<script src="/assets/js/contact.js"></script>\n'))
 
-print('Built:', sorted(str(p.relative_to(ROOT)) for p in ROOT.rglob('index.html') if 'v2' not in p.parts))
+print('Built:', sorted(str(p.relative_to(ROOT)) for p in ROOT.rglob('index.php') if p.parts[len(ROOT.parts)] not in ('admin', 'app')))

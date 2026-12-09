@@ -1,1 +1,5 @@
+tjm-config.php
+app/config.php
+*.sqlite
+*.log
 .DS_Store

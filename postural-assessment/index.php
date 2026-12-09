@@ -1,14 +1,15 @@
+<?php require __DIR__ . '/../app/public.php'; ?>
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Massage Treatments &amp; Prices Abingdon | Team Jonty Massage</title>
-<meta name="description" content="Sports massage £55, deep tissue £60, pre and post-event massage £30 and free postural assessments at White Horse Leisure Centre, Abingdon.">
-<link rel="canonical" href="https://teamjontymassage.com/treatments/">
-<meta property="og:title" content="Massage Treatments &amp; Prices Abingdon | Team Jonty Massage">
-<meta property="og:description" content="Sports massage £55, deep tissue £60, pre and post-event massage £30 and free postural assessments at White Horse Leisure Centre, Abingdon.">
-<meta property="og:url" content="https://teamjontymassage.com/treatments/">
+<title>Postural Assessment Abingdon | Team Jonty Massage</title>
+<meta name="description" content="Free <?= (int) tr('postural-assessment')['duration_min'] ?>-minute postural assessment in Abingdon. Find the muscle imbalances and weaknesses behind your pain. Included with your first sports massage.">
+<link rel="canonical" href="https://teamjontymassage.com/postural-assessment/">
+<meta property="og:title" content="Postural Assessment Abingdon | Team Jonty Massage">
+<meta property="og:description" content="Free <?= (int) tr('postural-assessment')['duration_min'] ?>-minute postural assessment in Abingdon. Find the muscle imbalances and weaknesses behind your pain. Included with your first sports massage.">
+<meta property="og:url" content="https://teamjontymassage.com/postural-assessment/">
 <meta property="og:image" content="https://teamjontymassage.com/wp-content/uploads/2026/08/Footballers-Training-at-Golden-Hour-%E2%80%94-Team-Jonty-Massage.jpg">
 <link rel="icon" href="https://teamjontymassage.com/wp-content/uploads/2024/03/Team-Jonty-FAVICON.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,17 +26,26 @@
   </div>
 </header>
 <main>
-<section class="phero" style="--img:url('https://teamjontymassage.com/wp-content/uploads/2026/08/Footballers-After-Training-at-Golden-Hour-%E2%80%94-Team-Jonty-Massage.jpg')">
+<section class="phero" style="--img:url('https://teamjontymassage.com/wp-content/uploads/2026/08/Swimmer-at-White-Horse-Leisure-Centre-%E2%80%94-Team-Jonty-Massage.jpg')">
   <div class="wrap">
-    <p class="crumbs"><a href="/">Home</a> / Treatments</p>
-    <h1 class="disp">Treatments<br><span class="gr">&amp; prices</span></h1>
-    <p class="lead">Every session is built around your sport, your training load and what's bothering you. No payment is taken when you book.</p>
-    
+    <p class="crumbs"><a href="/">Home</a> / Treatments / Postural assessment</p>
+    <h1 class="disp">Postural<br><span class="gr">assessment</span></h1>
+    <p class="lead">A <?= (int) tr('postural-assessment')['duration_min'] ?>-minute check of how you stand and move, to find what's actually behind your pain. Free, with no obligation.</p>
+    <div class="pills"><span class="pill"><b><?= h(price('postural-assessment')) ?></b> · <?= h(dur('postural-assessment')) ?></span><span class="pill">No obligation</span><span class="pill">Included with first sports massage</span></div>
   </div>
 </section>
 <section class="band">
   <div class="wrap">
-    <div class="tcards"><a class="tcard" href="/sports-massage/"><h2>Sports massage</h2><span class="p">£55</span><span class="d">60 min</span><p>Targeted work on tight, overworked muscles to ease pain, restore movement and keep you training.</p><span class="go">Find out more →</span></a><a class="tcard" href="/deep-tissue/"><h2>Deep tissue</h2><span class="p">£60</span><span class="d">60 min</span><p>Slow, firm pressure for chronic pain, stiffness and long-held tension.</p><span class="go">Find out more →</span></a><a class="tcard" href="/pre-and-post-event-massage/"><h2>Pre &amp; post-event</h2><span class="p">£30</span><span class="d">30 min</span><p>Get ready for race or match day, and recover faster afterwards.</p><span class="go">Find out more →</span></a><a class="tcard" href="/postural-assessment/"><h2>Postural assessment</h2><span class="p">Free</span><span class="d">15 min</span><p>Find the imbalances behind your pain. Included with your first sports massage.</p><span class="go">Find out more →</span></a></div><p class="small" style="margin-top:24px">Not sure which to choose? <a href="/#pain" style="color:var(--green2)">Tap where it hurts</a> on the body map, or <a href="/contact-us/" style="color:var(--green2)">ask me</a>.</p>
+    <div class="cols"><div class="prose"><h2>What happens</h2>
+<p>A postural assessment analyses your body alignment and how you move.</p>
+<p>Standing or sitting, the alignment of key joints such as your hips and shoulders is assessed. Muscle strength and range of motion tests then show how your muscles and joints are working together.</p>
+<p>By looking at posture and movement patterns, the assessment pinpoints the muscle imbalances, deviations or weaknesses contributing to your pain or discomfort.</p>
+<h2>What you get from it</h2>
+<ul class="ticks"><li>A clear idea of what's causing the problem</li><li>A sports massage plan tailored to you</li><li>Simple things you can do at home</li><li>No obligation to book anything else</li></ul>
+<p>It's included free with your first <a href="/sports-massage/">sports massage</a>. You can also book one on its own, with no obligation to book further treatment.</p></div><aside class="side"><h2>Postural assessment</h2><div class="price"><?= h(price('postural-assessment')) ?></div><p class="dur"><?= (int) tr('postural-assessment')['duration_min'] ?> minutes</p>
+<dl><dt>Where</dt><dd>White Horse Leisure &amp; Tennis Centre, Audlett Drive, Abingdon, OX14 3PJ</dd><dt>Payment</dt><dd>Cash or bank transfer. Nothing to pay when you book.</dd></dl>
+<a class="btn g" href="/contact-us/#book">Request a booking</a>
+<a class="btn o" href="https://wa.me/447542039366?text=Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20postural%20assessment" target="_blank" rel="noopener">Book on WhatsApp</a></aside></div>
   </div>
 </section>
 <section class="band book" id="cta" aria-labelledby="book-title">

@@ -3,9 +3,10 @@
   if (form) {
     const msg = document.getElementById('book-msg');
     const btn = form.querySelector('button[type=submit]');
+    const tf = form.querySelector('[name=t]'); if (tf) tf.value = String(Date.now());
     const d = document.getElementById('b-date');
     if (d) { const t = new Date(); t.setMinutes(t.getMinutes() - t.getTimezoneOffset()); d.min = t.toISOString().slice(0, 10); }
-    const waText = fd => ['Hi Steve, booking request from the website:', 'Name: ' + fd.get('name'), 'Treatment: ' + fd.get('treatment'),
+    const waText = fd => ['Hi Steve, booking request from the website:', 'Name: ' + fd.get('name'), 'Treatment: ' + (form.querySelector('#b-treatment').selectedOptions[0] || {}).textContent,
       'Preferred: ' + (fd.get('date') || 'flexible') + ', ' + fd.get('time'), fd.get('phone') ? 'Phone: ' + fd.get('phone') : '', fd.get('message') || ''].filter(Boolean).join('\n');
     const show = (text, err, link) => { msg.textContent = text; msg.className = 'msg show' + (err ? ' err' : '');
       if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.className = 'btn g'; a.style.marginTop = '12px'; a.textContent = 'Send on WhatsApp instead'; msg.append(document.createElement('br'), a); } };

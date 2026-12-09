@@ -1,3 +1,4 @@
+<?php require __DIR__ . '/../app/public.php'; ?>
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -36,7 +37,7 @@
 <section class="band">
   <div class="wrap">
     <div class="cols">
-<div><form class="bform" id="book-form" novalidate>
+<div><form class="bform" id="book-form" method="post" action="/api/book.php" novalidate>
   <h2 id="book">Request a booking</h2>
   <p class="small">Choose a treatment and when suits you. I'll confirm your appointment, usually the same day. No payment is taken now.</p>
   <div class="r2">
@@ -44,7 +45,7 @@
     <label for="b-phone">Mobile<input id="b-phone" name="phone" type="tel" autocomplete="tel" required maxlength="30"></label>
   </div>
   <label for="b-email">Email<input id="b-email" name="email" type="email" autocomplete="email" required maxlength="150"></label>
-  <label for="b-treatment">Treatment<select id="b-treatment" name="treatment" required><option>Sports massage (60 min, £55)</option><option>Deep tissue massage (60 min, £60)</option><option>Pre-event massage (30 min, £30)</option><option>Post-event massage (30 min, £30)</option><option>Postural assessment (15 min, free)</option><option>Not sure yet</option></select></label>
+  <label for="b-treatment">Treatment<select id="b-treatment" name="treatment" required><?php foreach (bookable_treatments() as $slug => $t): ?><option value="<?= h($slug) ?>"><?= h($t['name']) ?> (<?= (int) $t['duration_min'] ?> min, <?= h(money((int) $t['price_pence'])) ?>)</option><?php endforeach; ?><option value="not-sure">Not sure yet</option></select></label>
   <div class="r2">
     <label for="b-date">Preferred date (optional)<input id="b-date" name="date" type="date"></label>
     <label for="b-time">Preferred time<select id="b-time" name="time"><option>Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
@@ -53,8 +54,9 @@
   <label class="check" for="b-first"><input id="b-first" name="first_visit" type="checkbox" value="yes">This is my first visit</label>
   <label class="check" for="b-consent"><input id="b-consent" name="consent" type="checkbox" value="yes" required>I'm happy for Team Jonty Massage to use these details to arrange my appointment. They won't be shared or used for marketing.</label>
   <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+  <input type="hidden" name="t" value="">
   <button class="btn g" type="submit">Request booking</button>
-  <div class="msg" id="book-msg" role="status" aria-live="polite"></div>
+  <div class="msg<?= isset($_GET['booked']) ? ' show' : (isset($_GET['error']) ? ' show err' : '') ?>" id="book-msg" role="status" aria-live="polite"><?php if (isset($_GET['booked'])): ?>Thanks, your request is in. Steve will confirm your appointment, usually the same day.<?php elseif (isset($_GET['error'])): ?><?= h(mb_substr((string) $_GET['error'], 0, 200)) ?> You can also WhatsApp 07542 039366.<?php endif; ?></div>
 </form></div>
 <aside class="side">
   <h2>Contact</h2>

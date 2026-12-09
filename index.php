@@ -1,13 +1,14 @@
+<?php require __DIR__ . '/app/public.php'; ?>
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sports Massage Abingdon | Team Jonty Massage</title>
-<meta name="description" content="Sports and remedial massage at White Horse Leisure &amp; Tennis Centre, Abingdon. ITEC Level 4 therapist for Oxfordshire runners, footballers, swimmers and gym-goers. From £30.">
+<meta name="description" content="Sports and remedial massage at White Horse Leisure &amp; Tennis Centre, Abingdon. ITEC Level 4 therapist for Oxfordshire runners, footballers, swimmers and gym-goers. From <?= h(from_price()) ?>.">
 <link rel="canonical" href="https://teamjontymassage.com/">
 <meta property="og:title" content="Sports Massage Abingdon | Team Jonty Massage">
-<meta property="og:description" content="Sports and remedial massage at White Horse Leisure &amp; Tennis Centre, Abingdon. ITEC Level 4 therapist for Oxfordshire runners, footballers, swimmers and gym-goers. From £30.">
+<meta property="og:description" content="Sports and remedial massage at White Horse Leisure &amp; Tennis Centre, Abingdon. ITEC Level 4 therapist for Oxfordshire runners, footballers, swimmers and gym-goers. From <?= h(from_price()) ?>.">
 <meta property="og:url" content="https://teamjontymassage.com/">
 <meta property="og:image" content="https://teamjontymassage.com/wp-content/uploads/2026/08/Footballers-Training-at-Golden-Hour-%E2%80%94-Team-Jonty-Massage.jpg">
 <link rel="icon" href="https://teamjontymassage.com/wp-content/uploads/2024/03/Team-Jonty-FAVICON.png">
@@ -15,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/site.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "HealthAndBeautyBusiness", "name": "Team Jonty Massage", "url": "https://teamjontymassage.com/", "telephone": "+447542039366", "email": "info@teamjontymassage.com", "priceRange": "£30–£60", "address": {"@type": "PostalAddress", "streetAddress": "White Horse Leisure & Tennis Centre, Audlett Drive", "addressLocality": "Abingdon", "addressRegion": "Oxfordshire", "postalCode": "OX14 3PJ", "addressCountry": "GB"}, "areaServed": ["Abingdon", "Oxfordshire"], "sameAs": ["https://www.instagram.com/teamjontymassage/", "https://www.facebook.com/profile.php?id=61560412177020"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "HealthAndBeautyBusiness", "name": "Team Jonty Massage", "url": "https://teamjontymassage.com/", "telephone": "+447542039366", "email": "info@teamjontymassage.com", "address": {"@type": "PostalAddress", "streetAddress": "White Horse Leisure & Tennis Centre, Audlett Drive", "addressLocality": "Abingdon", "addressRegion": "Oxfordshire", "postalCode": "OX14 3PJ", "addressCountry": "GB"}, "areaServed": ["Abingdon", "Oxfordshire"], "sameAs": ["https://www.instagram.com/teamjontymassage/", "https://www.facebook.com/profile.php?id=61560412177020"]}</script>
 </head>
 <body>
 <header class="top" id="top">
@@ -46,7 +47,7 @@
         <a class="btn o" href="#pain">Where does it hurt?</a>
       </div>
     </div>
-    <div class="facts rise"><span><b>From £30</b></span><span><b>ITEC Level 4</b> sports massage</span><span><b>FHT</b> member</span><span>White Horse Leisure &amp; Tennis Centre</span></div>
+    <div class="facts rise"><span><b>From <?= h(from_price()) ?></b></span><span><b>ITEC Level 4</b> sports massage</span><span><b>FHT</b> member</span><span>White Horse Leisure &amp; Tennis Centre</span></div>
   </div>
 </section>
 
@@ -89,12 +90,12 @@
   <div class="wrap">
     <div class="head"><h2 class="disp" id="t-title">Treatments</h2><p class="lead">No payment at booking. Every session is built around your sport and your training load.</p></div>
     <div class="rows">
-      <a class="trow" href="/sports-massage/"><h3>Sports</h3><p>Targeted work on tight, overworked muscles to ease pain, restore movement and keep you training.</p><span class="dur">60 min</span><span class="price">£55</span></a>
-      <a class="trow" href="/deep-tissue/"><h3>Deep tissue</h3><p>Slow, firm pressure for chronic pain, stiffness and long-held tension that lighter work won't shift.</p><span class="dur">60 min</span><span class="price">£60</span></a>
-      <a class="trow" href="/pre-and-post-event-massage/"><h3>Pre-event</h3><p>Best 24–48 hours before, or a lighter session 1–2 hours before to warm up.</p><span class="dur">30 min</span><span class="price">£30</span></a>
-      <a class="trow" href="/pre-and-post-event-massage/"><h3>Post-event</h3><p>Light recovery within 24 hours, deeper work 24–72 hours after.</p><span class="dur">30 min</span><span class="price">£30</span></a>
+      <a class="trow" href="/sports-massage/"><h3>Sports</h3><p>Targeted work on tight, overworked muscles to ease pain, restore movement and keep you training.</p><span class="dur"><?= h(dur('sports-massage')) ?></span><span class="price"><?= h(price('sports-massage')) ?></span></a>
+      <a class="trow" href="/deep-tissue/"><h3>Deep tissue</h3><p>Slow, firm pressure for chronic pain, stiffness and long-held tension that lighter work won't shift.</p><span class="dur"><?= h(dur('deep-tissue')) ?></span><span class="price"><?= h(price('deep-tissue')) ?></span></a>
+      <a class="trow" href="/pre-and-post-event-massage/"><h3>Pre-event</h3><p>Best 24–48 hours before, or a lighter session 1–2 hours before to warm up.</p><span class="dur"><?= h(dur('pre-event')) ?></span><span class="price"><?= h(price('pre-event')) ?></span></a>
+      <a class="trow" href="/pre-and-post-event-massage/"><h3>Post-event</h3><p>Light recovery within 24 hours, deeper work 24–72 hours after.</p><span class="dur"><?= h(dur('post-event')) ?></span><span class="price"><?= h(price('post-event')) ?></span></a>
     </div>
-    <div class="first"><p><b>First visit?</b> Your first sports massage runs to 1 hour 15 minutes and includes a free <a href="/postural-assessment/">postural assessment</a>, so we start with a proper plan.</p><a class="btn g" href="https://wa.me/447542039366?text=Hi%20Steve%2C%20I%27d%20like%20to%20book%20my%20first%20appointment" target="_blank" rel="noopener">Book first visit</a></div>
+    <div class="first"><p><b>First visit?</b> Your first sports massage runs to <?= first_visit_min('sports-massage') ?> minutes and includes a free <a href="/postural-assessment/">postural assessment</a>, so we start with a proper plan.</p><a class="btn g" href="https://wa.me/447542039366?text=Hi%20Steve%2C%20I%27d%20like%20to%20book%20my%20first%20appointment" target="_blank" rel="noopener">Book first visit</a></div>
   </div>
 </section>
 

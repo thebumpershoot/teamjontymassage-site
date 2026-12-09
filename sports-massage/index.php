@@ -1,14 +1,15 @@
+<?php require __DIR__ . '/../app/public.php'; ?>
 <!DOCTYPE html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Postural Assessment Abingdon | Team Jonty Massage</title>
-<meta name="description" content="Free 15-minute postural assessment in Abingdon. Find the muscle imbalances and weaknesses behind your pain. Included with your first sports massage.">
-<link rel="canonical" href="https://teamjontymassage.com/postural-assessment/">
-<meta property="og:title" content="Postural Assessment Abingdon | Team Jonty Massage">
-<meta property="og:description" content="Free 15-minute postural assessment in Abingdon. Find the muscle imbalances and weaknesses behind your pain. Included with your first sports massage.">
-<meta property="og:url" content="https://teamjontymassage.com/postural-assessment/">
+<title>Sports Massage Abingdon | Team Jonty Massage</title>
+<meta name="description" content="Sports massage in Abingdon for athletes and active people. Tailored treatment for tight muscles, recurring injuries and postural problems. <?= (int) tr('sports-massage')['duration_min'] ?> minutes, <?= h(price('sports-massage')) ?>.">
+<link rel="canonical" href="https://teamjontymassage.com/sports-massage/">
+<meta property="og:title" content="Sports Massage Abingdon | Team Jonty Massage">
+<meta property="og:description" content="Sports massage in Abingdon for athletes and active people. Tailored treatment for tight muscles, recurring injuries and postural problems. <?= (int) tr('sports-massage')['duration_min'] ?> minutes, <?= h(price('sports-massage')) ?>.">
+<meta property="og:url" content="https://teamjontymassage.com/sports-massage/">
 <meta property="og:image" content="https://teamjontymassage.com/wp-content/uploads/2026/08/Footballers-Training-at-Golden-Hour-%E2%80%94-Team-Jonty-Massage.jpg">
 <link rel="icon" href="https://teamjontymassage.com/wp-content/uploads/2024/03/Team-Jonty-FAVICON.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,26 +26,30 @@
   </div>
 </header>
 <main>
-<section class="phero" style="--img:url('https://teamjontymassage.com/wp-content/uploads/2026/08/Swimmer-at-White-Horse-Leisure-Centre-%E2%80%94-Team-Jonty-Massage.jpg')">
+<section class="phero" style="--img:url('https://teamjontymassage.com/wp-content/uploads/2026/08/Footballers-Training-at-Golden-Hour-%E2%80%94-Team-Jonty-Massage.jpg')">
   <div class="wrap">
-    <p class="crumbs"><a href="/">Home</a> / Treatments / Postural assessment</p>
-    <h1 class="disp">Postural<br><span class="gr">assessment</span></h1>
-    <p class="lead">A 15-minute check of how you stand and move, to find what's actually behind your pain. Free, with no obligation.</p>
-    <div class="pills"><span class="pill"><b>Free</b> · 15 min</span><span class="pill">No obligation</span><span class="pill">Included with first sports massage</span></div>
+    <p class="crumbs"><a href="/">Home</a> / Treatments / Sports massage</p>
+    <h1 class="disp">Sports<br><span class="gr">massage</span></h1>
+    <p class="lead">Tailored treatment for athletes and anyone active, to treat and prevent sports or work-related injuries and postural imbalances.</p>
+    <div class="pills"><span class="pill"><b><?= h(price('sports-massage')) ?></b> · <?= h(dur('sports-massage')) ?></span><span class="pill">First visit includes free postural assessment</span><span class="pill">White Horse Leisure Centre</span></div>
   </div>
 </section>
 <section class="band">
   <div class="wrap">
-    <div class="cols"><div class="prose"><h2>What happens</h2>
-<p>A postural assessment analyses your body alignment and how you move.</p>
-<p>Standing or sitting, the alignment of key joints such as your hips and shoulders is assessed. Muscle strength and range of motion tests then show how your muscles and joints are working together.</p>
-<p>By looking at posture and movement patterns, the assessment pinpoints the muscle imbalances, deviations or weaknesses contributing to your pain or discomfort.</p>
-<h2>What you get from it</h2>
-<ul class="ticks"><li>A clear idea of what's causing the problem</li><li>A sports massage plan tailored to you</li><li>Simple things you can do at home</li><li>No obligation to book anything else</li></ul>
-<p>It's included free with your first <a href="/sports-massage/">sports massage</a>. You can also book one on its own, with no obligation to book further treatment.</p></div><aside class="side"><h2>Postural assessment</h2><div class="price">Free</div><p class="dur">15 minutes</p>
+    <div class="cols"><div class="prose"><h2>What it is</h2>
+<p>Sports massage is a specialised form of massage therapy that addresses the needs of not just athletes but of any active individual. Each treatment is tailored to you, with both of us working together towards the goal you came in with.</p>
+<p>A range of techniques is used to treat and prevent sports or work-related injuries and other postural imbalances.</p>
+<h2>Techniques I use</h2>
+<ul class="ticks"><li>Deep tissue massage</li><li>Soft tissue release</li><li>Myofascial release</li><li>Muscle stretching</li><li>Trigger point therapy</li><li>Myofascial cupping</li><li>Muscle energy technique</li><li>Compressions</li><li>Lymphatic drainage</li></ul>
+<h2>Who it helps</h2>
+<ul class="ticks"><li>Athletes and active people</li><li>People with chronic pain</li><li>People with repetitive strain injuries</li><li>People with reduced mobility</li></ul>
+<h2>Benefits</h2>
+<ul class="ticks"><li>Releases tension in muscles and fascia</li><li>Improves posture</li><li>Restores or increases mobility and flexibility</li><li>Pain relief</li><li>Faster recovery</li><li>Improved circulation</li><li>Better performance</li><li>Lower injury risk</li><li>Can reduce stress and anxiety</li><li>Better sleep</li></ul>
+<h2>Your first visit</h2>
+<p>Your first sports massage runs to <?= first_visit_min('sports-massage') ?> minutes and includes a <a href="/postural-assessment/">postural assessment</a> at no extra cost, so we can build a treatment plan around what's actually causing the problem.</p></div><aside class="side"><h2>Sports massage</h2><div class="price"><?= h(price('sports-massage')) ?></div><p class="dur"><?= (int) tr('sports-massage')['duration_min'] ?> minutes · first visit <?= first_visit_min('sports-massage') ?> min</p>
 <dl><dt>Where</dt><dd>White Horse Leisure &amp; Tennis Centre, Audlett Drive, Abingdon, OX14 3PJ</dd><dt>Payment</dt><dd>Cash or bank transfer. Nothing to pay when you book.</dd></dl>
 <a class="btn g" href="/contact-us/#book">Request a booking</a>
-<a class="btn o" href="https://wa.me/447542039366?text=Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20postural%20assessment" target="_blank" rel="noopener">Book on WhatsApp</a></aside></div>
+<a class="btn o" href="https://wa.me/447542039366?text=Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20sports%20massage" target="_blank" rel="noopener">Book on WhatsApp</a></aside></div>
   </div>
 </section>
 <section class="band book" id="cta" aria-labelledby="book-title">
