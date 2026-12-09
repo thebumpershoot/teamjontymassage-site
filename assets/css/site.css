@@ -44,6 +44,7 @@ h2.disp{font-size:clamp(44px,7vw,96px)}
 /* 2. Photo fill cycles through the sports inside the letters */
 .fills{position:absolute;inset:0;pointer-events:none}
 .fill{position:absolute;inset:0;margin:0;background:var(--img) center 30%/cover;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;opacity:0;transition:opacity 1.2s ease}
+.fill span::before{content:attr(data-t)}
 .fill .ph{visibility:hidden}
 .fill.on{opacity:1;animation:pan 6.5s ease-out forwards}
 @keyframes pan{to{background-position:center 62%}}

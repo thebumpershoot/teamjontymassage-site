@@ -45,10 +45,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$key_ok = true;
+try { app_key_bytes(); } catch (Throwable $e) { $key_ok = false; }
+
 admin_header('Setup');
 ?>
 <div class="login card">
   <h1>Set up</h1>
+  <?php if (!$key_ok && !$done): ?>
+    <div class="flash warn">
+      <strong>Step 1: add your encryption key.</strong> Copy this into <code>'app_key' =&gt;</code> in tjm-config.php, save, and keep a copy in your password manager. Then reload this page.
+      <input readonly value="<?= h(base64_encode(random_bytes(32))) ?>" style="margin-top:10px;font-family:monospace;font-size:14px">
+      <span class="hint" style="display:block;margin-top:6px;font-weight:400">Generated on your server just now. It's different every time you load this page, so only the one you save counts.</span>
+    </div>
+  <?php endif; ?>
   <?php if ($done): ?>
     <p>All done. The database is ready and your login has been created.</p>
     <p><strong>Now delete <code>admin/setup.php</code> from the server.</strong></p>
