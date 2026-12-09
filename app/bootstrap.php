@@ -5,11 +5,19 @@ define('TJM', true);
 define('TJM_APP', __DIR__);
 
 (function () {
-    $candidates = array_filter([
-        getenv('TJM_CONFIG') ?: null,
-        dirname(__DIR__, 2) . '/tjm-config.php',   // one level above public_html
-        __DIR__ . '/config.php',                    // fallback, blocked by app/.htaccess
-    ]);
+    // Config lives outside every web folder: the first folder above the site
+    // whose path doesn't contain public_html (e.g. /home/u123/domains/site.com/).
+    $candidates = [getenv('TJM_CONFIG') ?: null];
+    $dir = dirname(__DIR__);
+    for ($i = 0; $i < 6 && $dir !== dirname($dir); $i++) {
+        $dir = dirname($dir);
+        if (strpos($dir, '/public_html') === false) {
+            $candidates[] = $dir . '/tjm-config.php';
+            break;
+        }
+    }
+    $candidates[] = __DIR__ . '/config.php';        // fallback, blocked by app/.htaccess
+    $candidates = array_filter($candidates);
     foreach ($candidates as $file) {
         if (is_file($file)) {
             $GLOBALS['TJM_CONFIG'] = require $file;

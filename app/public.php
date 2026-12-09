@@ -2,6 +2,9 @@
 /* Loaded by the public pages: gives them live treatment prices from the database. */
 require_once __DIR__ . '/bootstrap.php';
 
+// Test sites stay out of Google
+if (cfg('noindex')) header('X-Robots-Tag: noindex, nofollow');
+
 function tr(string $slug): array
 {
     $all = treatments(true);

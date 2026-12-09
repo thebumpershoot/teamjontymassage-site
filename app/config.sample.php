@@ -2,14 +2,19 @@
 /*
  * Team Jonty Massage — configuration
  *
- * Copy this file to  tjm-config.php  ONE LEVEL ABOVE public_html
+ * Copy this file to  tjm-config.php  in the first folder above public_html
  * (e.g. /home/u123456789/domains/teamjontymassage.com/tjm-config.php)
  * so it can never be served over the web. Never commit the real file.
+ * The site looks upwards from its own folder and uses the first folder whose
+ * path doesn't contain "public_html", so this also works for subdomains.
  */
 return [
     // Public URL of the site, no trailing slash
     'site_url' => 'https://teamjontymassage.com',
     'timezone' => 'Europe/London',
+
+    // true on a test site: keeps it out of Google. Set to false (or remove) on the live site.
+    'noindex' => false,
 
     // MySQL database (create it in hPanel > Databases > MySQL Databases)
     'db_dsn'  => 'mysql:host=localhost;dbname=u123456789_tjm;charset=utf8mb4',
