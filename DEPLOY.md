@@ -20,17 +20,20 @@ Copy `app/config.sample.php` to `tjm-config.php` **one folder above** `public_ht
 
 If the info@ mailbox is hosted by Hostinger, keep `smtp.hostinger.com`, port 465, `ssl`. If it's on Google Workspace or Microsoft 365, use their SMTP settings and an app password instead.
 
-## 4. Run setup
+## 4. Switch on the sodium PHP extension
+hPanel → Websites → the site → Advanced → PHP Configuration → PHP extensions: tick **sodium** and save. It's needed to encrypt clients' notes and is often off by default on Hostinger.
+
+## 5. Run setup
 Visit `/admin/setup.php`, enter the setup token and create Steve's login (at least 12 characters). Then **delete `admin/setup.php`** from the server (File Manager). It refuses to run again anyway, but deleting it is tidier.
 
-## 5. Check it works
+## 6. Check it works
 - Make sure SSL is active for the domain (hPanel → Security → SSL). The site forces HTTPS.
 - Submit a test booking on `/contact-us/`. Steve should get an alert at info@ and the test address an acknowledgement.
 - Log in at `/admin/`, confirm the test booking with a date and time, check the confirmation email and calendar invite, then delete the test booking.
 - Change a price under Prices and check it updates on the treatment page.
 - Check `https://yourdomain/app/config.sample.php` returns 403 Forbidden (proves private folders are locked).
 
-## 6. Go live
+## 7. Go live
 Point the main domain at the new site (or change the Git install path), update `site_url` in `tjm-config.php`, and submit `sitemap.xml` in Google Search Console. The page URLs match the old WordPress site, so no redirects are needed. Keep the WordPress install (or at least `wp-content/uploads`) until the images have been moved into this repo with `tools/fetch-images.sh`.
 
 ## Backups

@@ -50,7 +50,9 @@ $key_problem = '';
 try { app_key_bytes(); } catch (Throwable $e) {
     $key_ok = false;
     $raw = cfg('app_key');
-    if (!is_string($raw) || $raw === '' || $raw === 'CHANGE-ME') {
+    if (!extension_loaded('sodium')) {
+        $key_problem = 'The PHP "sodium" extension is switched off on this website. Turn it on in hPanel (Websites > this site > Advanced > PHP Configuration > PHP extensions > sodium), then reload. Your key is probably fine.';
+    } elseif (!is_string($raw) || $raw === '' || $raw === 'CHANGE-ME') {
         $key_problem = 'The site still sees app_key as empty or CHANGE-ME, so the saved file hasn\'t been picked up. Check you edited tjm-config.php in domains/tjm.creativetap.co.uk/ (not inside public_html) and saved it. If you did, wait a minute and reload: the server can cache the old file briefly.';
     } elseif ($raw !== trim($raw)) {
         $key_problem = 'The key has a space or line break before or after it. Remove it so the key sits directly between the quotes.';
