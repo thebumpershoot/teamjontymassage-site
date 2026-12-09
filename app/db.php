@@ -83,6 +83,49 @@ function db_migrate(): void
             created_at DATETIME NOT NULL,
             last_login_at DATETIME NULL
         )$tail",
+        "CREATE TABLE IF NOT EXISTS meta (
+            k VARCHAR(40) NOT NULL PRIMARY KEY,
+            v VARCHAR(255) NOT NULL
+        )$tail",
+        "CREATE TABLE IF NOT EXISTS content_plans (
+            id $id,
+            slug VARCHAR(80) NOT NULL UNIQUE,
+            title VARCHAR(200) NOT NULL,
+            intro TEXT NULL,
+            status VARCHAR(20) NOT NULL DEFAULT 'draft',
+            feedback TEXT NULL,
+            feedback_at DATETIME NULL,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL
+        )$tail",
+        "CREATE TABLE IF NOT EXISTS content_posts (
+            id $id,
+            plan_id $fk NOT NULL,
+            sort_order INT NOT NULL DEFAULT 0,
+            phase VARCHAR(200) NOT NULL DEFAULT '',
+            post_date DATE NULL,
+            format VARCHAR(200) NOT NULL DEFAULT '',
+            topic VARCHAR(300) NOT NULL DEFAULT '',
+            purpose TEXT NULL,
+            caption TEXT NULL,
+            hashtags TEXT NULL,
+            notes TEXT NULL,
+            review_status VARCHAR(20) NOT NULL DEFAULT 'pending',
+            client_comment TEXT NULL,
+            reviewed_at DATETIME NULL,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL
+        )$tail",
+        "CREATE TABLE IF NOT EXISTS content_media (
+            id $id,
+            post_id $fk NOT NULL,
+            file VARCHAR(200) NOT NULL,
+            mime VARCHAR(80) NOT NULL,
+            original_name VARCHAR(200) NOT NULL DEFAULT '',
+            bytes INT NOT NULL DEFAULT 0,
+            sort_order INT NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL
+        )$tail",
         "CREATE TABLE IF NOT EXISTS throttle (
             id $id,
             bucket VARCHAR(20) NOT NULL,
@@ -98,6 +141,8 @@ function db_migrate(): void
         ['bookings', 'idx_bookings_pref', 'preferred_date'],
         ['booking_events', 'idx_events_booking', 'booking_id'],
         ['throttle', 'idx_throttle', 'bucket, key_hash, at'],
+        ['content_posts', 'idx_cposts_plan', 'plan_id, sort_order'],
+        ['content_media', 'idx_cmedia_post', 'post_id, sort_order'],
     ];
     foreach ($indexes as [$t, $name, $cols]) {
         try {
@@ -106,4 +151,23 @@ function db_migrate(): void
             // index already exists (MySQL has no IF NOT EXISTS for indexes)
         }
     }
+}
+
+const TJM_SCHEMA_VERSION = '2';
+
+/** Runs migrations once after an update that adds tables. Cheap on every other request. */
+function ensure_schema(): void
+{
+    static $done = false;
+    if ($done) return;
+    $done = true;
+    try {
+        $v = db()->query("SELECT v FROM meta WHERE k = 'schema'")->fetchColumn();
+        if ($v === TJM_SCHEMA_VERSION) return;
+    } catch (Throwable $e) {
+        // meta table missing: older install
+    }
+    db_migrate();
+    db()->prepare('DELETE FROM meta WHERE k = ?')->execute(['schema']);
+    db()->prepare('INSERT INTO meta (k, v) VALUES (?, ?)')->execute(['schema', TJM_SCHEMA_VERSION]);
 }

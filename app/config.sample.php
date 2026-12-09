@@ -38,5 +38,7 @@ return [
     'mail_from'      => 'info@teamjontymassage.com',
     'mail_from_name' => 'Team Jonty Massage',
     'notify_to'      => 'info@teamjontymassage.com',   // where new booking alerts go
+    // Where Steve's content review feedback goes (Chris). Defaults to notify_to if not set.
+    // 'review_notify_to' => 'you@example.com',
     'mail_log_file'  => null,            // only used when mail_transport is 'log'
 ];

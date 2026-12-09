@@ -182,3 +182,31 @@ function booking_ics(array $b): string
     ];
     return implode("\r\n", $lines) . "\r\n";
 }
+
+function mail_review_summary(array $plan, array $posts): bool
+{
+    $c = review_counts($posts);
+    $link = cfg('site_url') . '/admin/content-plan.php?id=' . (int) $plan['id'];
+    $rows = '';
+    $text = '';
+    foreach ($posts as $p) {
+        $label = review_statuses()[$p['review_status']] ?? $p['review_status'];
+        $colour = ['approved' => '#3f8a30', 'changes' => '#b86e00'][$p['review_status']] ?? '#6b7177';
+        $when = $p['post_date'] ? date('D j M', strtotime($p['post_date'])) : 'No date';
+        $rows .= '<tr><td style="padding:8px 10px 8px 0;border-bottom:1px solid #e2e5e8;vertical-align:top;white-space:nowrap">' . h($when) . '</td>'
+            . '<td style="padding:8px 10px 8px 0;border-bottom:1px solid #e2e5e8;vertical-align:top">' . h($p['topic'])
+            . ($p['client_comment'] ? '<br><span style="color:#5b6168">“' . nl2br(h($p['client_comment'])) . '”</span>' : '') . '</td>'
+            . '<td style="padding:8px 0;border-bottom:1px solid #e2e5e8;vertical-align:top;font-weight:bold;color:' . $colour . ';white-space:nowrap">' . h($label) . '</td></tr>';
+        $text .= "$when — {$p['topic']}: $label" . ($p['client_comment'] ? "\n   \"{$p['client_comment']}\"" : '') . "\n";
+    }
+    $general = trim((string) $plan['feedback']);
+    $html = '<p>Steve has sent his feedback on <strong>' . h($plan['title']) . '</strong>.</p>'
+        . '<p style="font-size:16px"><strong style="color:#3f8a30">' . $c['approved'] . ' approved</strong> · <strong style="color:#b86e00">' . $c['changes'] . ' changes requested</strong> · ' . $c['pending'] . ' not reviewed</p>'
+        . ($general !== '' ? '<p><strong>General comments:</strong><br>' . nl2br(h($general)) . '</p>' : '')
+        . '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:14px">' . $rows . '</table>'
+        . '<p style="margin-top:18px"><a href="' . h($link) . '" style="display:inline-block;background:#5cab49;color:#071005;padding:12px 20px;font-weight:bold;text-decoration:none">Open in admin</a></p>';
+    $plain = "Steve has sent feedback on {$plan['title']}.\n{$c['approved']} approved, {$c['changes']} changes requested, {$c['pending']} not reviewed.\n\n"
+        . ($general !== '' ? "General comments:\n$general\n\n" : '') . $text . "\nOpen in admin: $link\n";
+    $to = (string) (cfg('review_notify_to') ?: cfg('notify_to'));
+    return send_mail($to, 'Content feedback: ' . $plan['title'] . ' (' . $c['approved'] . '/' . count($posts) . ' approved)', mail_layout('Content feedback received', $html), $plain);
+}

@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') respond(false, 'Method not allowed.',
 
 // Same-site check: browsers send Origin on POST; refuse other sites posting here
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-if ($origin !== '' && parse_url($origin, PHP_URL_HOST) !== ($_SERVER['HTTP_HOST'] ?? '') && parse_url($origin, PHP_URL_HOST) !== parse_url((string) cfg('site_url'), PHP_URL_HOST)) {
+if ($origin !== '' && parse_url($origin, PHP_URL_HOST) !== preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')) && parse_url($origin, PHP_URL_HOST) !== parse_url((string) cfg('site_url'), PHP_URL_HOST)) {
     respond(false, 'Request refused.', 403);
 }
 

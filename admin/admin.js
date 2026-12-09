@@ -23,3 +23,7 @@
     if (o && o.dataset.duration && d) d.value = o.dataset.duration;
   });
 }
+{
+  // Click-to-select read-only link fields
+  document.querySelectorAll('[data-select]').forEach(el => el.addEventListener('focus', () => el.select()));
+}

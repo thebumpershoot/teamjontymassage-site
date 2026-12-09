@@ -5,7 +5,8 @@ PHP site for teamjontymassage.com with its own booking system and admin area. De
 ## Structure
 - Public pages: `/`, `/treatments/`, `/sports-massage/`, `/deep-tissue/`, `/pre-and-post-event-massage/`, `/postural-assessment/`, `/about-us/`, `/faqs/`, `/contact-us/`. URLs match the old WordPress site.
 - `api/book.php`: booking request endpoint (validation, spam trap, rate limit, emails).
-- `admin/`: Steve's area: dashboard, calendar, bookings, prices, account. One-off `setup.php`.
+- `admin/`: dashboard, calendar, bookings, prices, content review, account and logins. One-off `setup.php`.
+- `review/`: Steve's private monthly content review pages, media streaming and approvals.
 - `app/`: shared code, never served (blocked by `.htaccess`). PHPMailer is in `app/vendor/phpmailer`.
 - `assets/`: CSS and JS for the public site.
 - `tools/build.py`: generates the public pages. `tools/src/home.html` is the homepage source.

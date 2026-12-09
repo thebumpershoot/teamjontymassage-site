@@ -20,6 +20,7 @@ define('TJM_APP', __DIR__);
     $candidates = array_filter($candidates);
     foreach ($candidates as $file) {
         if (is_file($file)) {
+            $GLOBALS['TJM_CONFIG_FILE'] = $file;
             $GLOBALS['TJM_CONFIG'] = require $file;
             return;
         }
@@ -31,6 +32,14 @@ function cfg(string $key, $default = null)
 {
     $c = $GLOBALS['TJM_CONFIG'] ?? null;
     return is_array($c) && array_key_exists($key, $c) ? $c[$key] : $default;
+}
+
+/** Private folder for uploads, next to the config file (outside every web folder). */
+function storage_dir(): string
+{
+    $dir = cfg('storage_dir') ?: dirname((string) ($GLOBALS['TJM_CONFIG_FILE'] ?? __DIR__)) . '/tjm-storage';
+    if (!is_dir($dir)) @mkdir($dir, 0750, true);
+    return rtrim($dir, '/');
 }
 
 function has_config(): bool
@@ -47,3 +56,4 @@ require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/treatments.php';
 require_once __DIR__ . '/bookings.php';
 require_once __DIR__ . '/mail.php';
+require_once __DIR__ . '/content.php';

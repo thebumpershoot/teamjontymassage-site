@@ -11,6 +11,9 @@ ServerSignature Off
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # Pretty review links: /review/<slug>/
+  RewriteRule ^review/([a-z0-9-]+)/?$ review/index.php?p=$1 [L,QSA]
+
   # Private folders and files are never served
   RewriteRule ^(app|tools|sql|vendor)(/|$) - [F,L]
   RewriteRule (^|/)\.(?!well-known/) - [F,L]

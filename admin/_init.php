@@ -7,3 +7,9 @@ if (!has_config()) {
     http_response_code(500);
     exit('Configuration file missing. See DEPLOY.md.');
 }
+
+try {
+    ensure_schema();
+} catch (Throwable $e) {
+    error_log('TJM schema: ' . $e->getMessage());
+}

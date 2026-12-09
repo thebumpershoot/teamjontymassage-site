@@ -8,6 +8,7 @@ function admin_header(string $title, string $active = '', ?array $admin = null):
         'calendar' => ['/admin/calendar.php', 'Calendar'],
         'bookings' => ['/admin/bookings.php', 'Bookings'],
         'treatments' => ['/admin/treatments.php', 'Prices'],
+        'content' => ['/admin/content.php', 'Content'],
         'account' => ['/admin/account.php', 'Account'],
     ];
     ?><!DOCTYPE html>
