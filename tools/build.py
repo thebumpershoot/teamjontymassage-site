@@ -467,4 +467,13 @@ write('/contact-us/', page('/contact-us/', 'Book &amp; Contact | Sports Massage 
   contact_main, img=IMG_AFTER, pills=pills('<b>WhatsApp</b> 07542 039366', 'By appointment only', 'Abingdon OX14 3PJ'),
   scripts='<script src="/assets/js/contact.js"></script>\n'))
 
+import hashlib
+def _ver(rel):
+    return hashlib.md5((ROOT / rel.lstrip('/')).read_bytes()).hexdigest()[:8]
+for f in ROOT.rglob('index.php'):
+    if f.parts[len(ROOT.parts)] in ('admin', 'app'): continue
+    t = f.read_text()
+    for a in ['/assets/css/site.css', '/assets/js/site.js', '/assets/js/home.js', '/assets/js/contact.js']:
+        t = re.sub(re.escape(a) + r'(\?v=[0-9a-f]+)?"', a + '?v=' + _ver(a) + '"', t)
+    f.write_text(t)
 print('Built:', sorted(str(p.relative_to(ROOT)) for p in ROOT.rglob('index.php') if p.parts[len(ROOT.parts)] not in ('admin', 'app')))

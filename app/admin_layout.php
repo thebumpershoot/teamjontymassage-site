@@ -20,7 +20,7 @@ function admin_header(string $title, string $active = '', ?array $admin = null):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/admin/admin.css">
+<link rel="stylesheet" href="/admin/admin.css?v=<?= h(substr(md5_file(dirname(__DIR__) . '/admin/admin.css'), 0, 8)) ?>">
 </head>
 <body>
 <?php if ($admin): ?>
@@ -46,7 +46,7 @@ function admin_header(string $title, string $active = '', ?array $admin = null):
 function admin_footer(): void
 {
     ?></main>
-<script src="/admin/admin.js"></script>
+<script src="/admin/admin.js?v=<?= h(substr(md5_file(dirname(__DIR__) . '/admin/admin.js'), 0, 8)) ?>"></script>
 </body>
 </html>
 <?php

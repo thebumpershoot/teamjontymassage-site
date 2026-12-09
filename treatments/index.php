@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/site.css?v=0630fb14">
 </head>
 <body class="inner">
 <header class="top" id="top">
@@ -66,6 +66,6 @@
     <div class="base"><span>© <span id="yr">2026</span> Team Jonty Massage</span><span>Website by <a href="https://creativetap.co.uk" target="_blank" rel="noopener">Creative Tap</a></span></div>
   </div>
 </footer>
-<script src="/assets/js/site.js"></script>
+<script src="/assets/js/site.js?v=dc70485c"></script>
 </body>
 </html>
