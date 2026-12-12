@@ -57,3 +57,4 @@ require_once __DIR__ . '/treatments.php';
 require_once __DIR__ . '/bookings.php';
 require_once __DIR__ . '/mail.php';
 require_once __DIR__ . '/content.php';
+require_once __DIR__ . '/availability.php';

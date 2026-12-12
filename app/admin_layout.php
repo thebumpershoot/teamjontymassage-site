@@ -6,6 +6,7 @@ function admin_header(string $title, string $active = '', ?array $admin = null):
     $nav = [
         'dashboard' => ['/admin/', 'Dashboard'],
         'calendar' => ['/admin/calendar.php', 'Calendar'],
+        'availability' => ['/admin/availability.php', 'Availability'],
         'bookings' => ['/admin/bookings.php', 'Bookings'],
         'treatments' => ['/admin/treatments.php', 'Prices'],
         'content' => ['/admin/content.php', 'Content'],

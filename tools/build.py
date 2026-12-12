@@ -37,6 +37,40 @@ PREPOST = "<?= h(prepost_price()) ?>"
 # ---------- CSS ----------
 styles = re.findall(r'<style>(.*?)</style>', SRC, re.S)
 INNER_CSS = r"""
+/* Booking widget */
+.sr{position:absolute;left:-9999px}
+.bk fieldset{border:0;padding:0;margin:0;display:grid;gap:16px;min-width:0}
+.bk fieldset[hidden],.bk [hidden]{display:none}
+.bk-steps{display:flex;gap:6px;list-style:none;margin:0;padding:0;counter-reset:s}
+.bk-steps li{flex:1;counter-increment:s;font-size:13px;font-weight:700;color:var(--mute);border-top:3px solid var(--line);padding-top:8px}
+.bk-steps li::before{content:counter(s) ". "}
+.bk-steps li[aria-current],.bk-steps li.done{color:var(--ink);border-color:var(--green)}
+.bk-treatments{display:grid;gap:8px}
+.bk-t{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:14px 16px;border:1.5px solid #3a3f44;cursor:pointer;font-weight:400}
+.bk-t:has(input:checked){border-color:var(--green);background:rgba(92,171,73,.08)}
+.bk-t input{width:20px;height:20px;accent-color:var(--green);margin:0}
+.bk-tn{font-weight:800}
+.bk-tm{color:var(--mute);font-size:14px;white-space:nowrap}
+.bk-tp{font-family:Anton,Impact,sans-serif;font-size:24px;color:var(--green);white-space:nowrap}
+.bk-nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bk-nav span{font-weight:800;text-align:center}
+.bk-arrow{min-height:44px;padding:0 16px}
+.bk-arrow:disabled{opacity:.3;cursor:default;transform:none}
+.bk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.bk-day{display:grid;gap:6px;align-content:start}
+.bk-day h3{margin:0;background:var(--green);color:#071005;font-size:14px;font-weight:800;text-align:center;padding:10px 6px}
+.bk-day.off h3{background:#2a2e32;color:var(--mute)}
+.bk-day .offnote{font-size:13px;color:var(--mute);text-align:center;padding:10px 4px;border:1px dashed #3a3f44}
+.bk-slot{font:700 16px Montserrat,sans-serif;min-height:46px;border:1.5px solid #3a3f44;background:var(--bg);color:var(--ink);cursor:pointer}
+.bk-slot:hover:not(:disabled){border-color:var(--green)}
+.bk-slot[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#071005}
+.bk-slot:disabled{color:#5d646b;text-decoration:line-through;cursor:default;border-style:dashed}
+.bk-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.bk-summary{margin:0;padding:14px 16px;border-left:4px solid var(--green);background:rgba(92,171,73,.08);font-weight:700}
+.bk-done{display:grid;gap:10px;padding:8px 0}
+.bk-done h3{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(30px,4vw,44px);line-height:1;margin:0;color:var(--green)}
+@media(max-width:560px){.bk-t{grid-template-columns:auto minmax(0,1fr) auto}.bk-tm{grid-column:2;grid-row:2}.bk-tp{grid-row:1/3;grid-column:3}.bk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* Inner pages */
 .phero{position:relative;padding:150px 0 clamp(44px,5vw,72px);border-bottom:1px solid var(--line);overflow:hidden;isolation:isolate}
 .phero::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--img,none) center 40%/cover;opacity:.22;filter:grayscale(1)}
@@ -124,35 +158,124 @@ site_js = """{
   const yr = document.getElementById('yr'); if (yr) yr.textContent = new Date().getFullYear();
 }
 """
-contact_js = r"""{
+contact_js = r"""(() => {
   const form = document.getElementById('book-form');
-  if (form) {
-    const msg = document.getElementById('book-msg');
-    const btn = form.querySelector('button[type=submit]');
-    const tf = form.querySelector('[name=t]'); if (tf) tf.value = String(Date.now());
-    const d = document.getElementById('b-date');
-    if (d) { const t = new Date(); t.setMinutes(t.getMinutes() - t.getTimezoneOffset()); d.min = t.toISOString().slice(0, 10); }
-    const waText = fd => ['Hi Steve, booking request from the website:', 'Name: ' + fd.get('name'), 'Treatment: ' + (form.querySelector('#b-treatment').selectedOptions[0] || {}).textContent,
-      'Preferred: ' + (fd.get('date') || 'flexible') + ', ' + fd.get('time'), fd.get('phone') ? 'Phone: ' + fd.get('phone') : '', fd.get('message') || ''].filter(Boolean).join('\n');
-    const show = (text, err, link) => { msg.textContent = text; msg.className = 'msg show' + (err ? ' err' : '');
-      if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.className = 'btn g'; a.style.marginTop = '12px'; a.textContent = 'Send on WhatsApp instead'; msg.append(document.createElement('br'), a); } };
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-      if (!form.reportValidity()) return;
-      const fd = new FormData(form);
-      btn.disabled = true; btn.textContent = 'Sending…';
-      try {
-        const r = await fetch('/api/book.php', {method: 'POST', body: fd, headers: {'Accept': 'application/json'}});
-        const j = await r.json();
-        if (!r.ok || !j.ok) throw new Error(j.error || 'failed');
-        form.reset();
-        show("Thanks, your request is in. Steve will confirm your appointment by email or text, usually the same day.", false);
-      } catch (err) {
-        show("Sorry, the form couldn't send just now. Your details are still filled in, or you can send them to Steve on WhatsApp.", true, 'https://wa.me/447542039366?text=' + encodeURIComponent(waText(fd)));
-      } finally { btn.disabled = false; btn.textContent = 'Request booking'; }
+  if (!form) return;
+  const $ = s => form.querySelector(s);
+  const msg = document.getElementById('book-msg');
+  const grid = document.getElementById('bk-grid');
+  const slotInput = document.getElementById('b-slot');
+  const toStep3 = document.getElementById('bk-to3');
+  const prevBtn = document.getElementById('bk-prev'), nextBtn = document.getElementById('bk-next');
+  const firstBox = document.getElementById('b-first'), firstWrap = document.getElementById('b-first-wrap'), firstNote = document.getElementById('b-first-note');
+  const tf = $('[name=t]'); if (tf) tf.value = String(Date.now());
+  const wide = () => window.matchMedia('(min-width: 700px)').matches;
+  let from = null, data = null, chosen = null, loading = 0;
+
+  const treatment = () => form.querySelector('[name=treatment]:checked');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmtDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long'});
+
+  const syncFirst = () => {
+    const t = treatment(); const fm = t && t.dataset.first;
+    firstWrap.hidden = !fm;
+    if (!fm) firstBox.checked = false;
+    firstNote.textContent = fm ? '(' + fm + ' minutes, includes a free postural assessment)' : '';
+  };
+  form.querySelectorAll('[name=treatment]').forEach(r => r.addEventListener('change', () => { syncFirst(); chosen = null; slotInput.value = ''; }));
+  firstBox.addEventListener('change', () => { chosen = null; slotInput.value = ''; });
+  syncFirst();
+
+  const show = n => {
+    form.querySelectorAll('[data-step]').forEach(f => f.hidden = f.dataset.step !== String(n));
+    form.querySelectorAll('[data-step-tab]').forEach(li => {
+      const k = Number(li.dataset.stepTab);
+      li.toggleAttribute('aria-current', k === n); li.classList.toggle('done', k < n);
     });
+    msg.className = 'msg'; msg.textContent = '';
+    if (n === 2) load(from);
+    if (n === 3) {
+      const t = treatment();
+      document.getElementById('bk-summary').textContent = t.closest('.bk-t').querySelector('.bk-tn').textContent + ' · ' + fmtDay(chosen.slice(0, 10)) + ' at ' + chosen.slice(11) + ' · ' + t.closest('.bk-t').querySelector('.bk-tp').textContent;
+      document.getElementById('bk-submit').textContent = data && data.auto_confirm ? 'Book appointment' : 'Request booking';
+      setTimeout(() => document.getElementById('b-name').focus(), 50);
+    }
+    form.scrollIntoView({block: 'start', behavior: 'smooth'});
+  };
+  form.querySelectorAll('[data-next]').forEach(b => b.addEventListener('click', () => show(Number(b.dataset.next))));
+
+  const render = () => {
+    const days = data.days;
+    document.getElementById('bk-range').textContent = days.length ? days[0].label + ' – ' + days[days.length - 1].label : '';
+    prevBtn.disabled = !data.prev; nextBtn.disabled = !data.next;
+    const anyOpen = days.some(d => d.slots.some(s => s.ok));
+    grid.innerHTML = days.map(d => {
+      if (d.off) return '<div class="bk-day off"><h3>' + esc(d.label) + '</h3><div class="offnote">' + esc(d.off) + '</div></div>';
+      return '<div class="bk-day"><h3>' + esc(d.label) + '</h3>' + d.slots.map(s => {
+        const v = d.date + ' ' + s.time;
+        return '<button type="button" class="bk-slot" data-v="' + esc(v) + '"' + (s.ok ? '' : ' disabled aria-label="' + esc(s.time) + ' taken"') + ' aria-pressed="' + (v === chosen) + '">' + esc(s.time) + '</button>';
+      }).join('') + '</div>';
+    }).join('');
+    const jump = document.getElementById('bk-jump');
+    if (!anyOpen && data.next_open) {
+      jump.hidden = false;
+      jump.innerHTML = 'No free times in these dates. <a href="#" id="bk-jumplink" style="color:var(--green2)">Jump to the next available: ' + esc(fmtDay(data.next_open)) + '</a>';
+      document.getElementById('bk-jumplink').addEventListener('click', e => { e.preventDefault(); load(data.next_open); });
+    } else if (!anyOpen) {
+      jump.hidden = false; jump.textContent = 'No online times available right now. Message Steve on WhatsApp on 07542 039366 and he\'ll fit you in if he can.';
+    } else jump.hidden = true;
+    toStep3.disabled = !chosen;
+  };
+
+  async function load(start) {
+    const t = treatment(); if (!t) return;
+    const n = ++loading;
+    grid.setAttribute('aria-busy', 'true');
+    const q = new URLSearchParams({treatment: t.value, days: wide() ? 7 : 4, first: firstBox.checked ? 1 : 0});
+    if (start) q.set('from', start);
+    try {
+      const r = await fetch('/api/slots.php?' + q, {headers: {Accept: 'application/json'}});
+      const j = await r.json();
+      if (n !== loading) return;
+      if (!j.ok) throw new Error(j.error);
+      data = j; from = j.from; render();
+    } catch (e) {
+      grid.innerHTML = '<p class="small">Times couldn\'t load. Check your connection, or message Steve on WhatsApp on 07542 039366.</p>';
+    } finally { grid.removeAttribute('aria-busy'); }
   }
-}
+  prevBtn.addEventListener('click', () => data && data.prev && load(data.prev));
+  nextBtn.addEventListener('click', () => data && data.next && load(data.next));
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('.bk-slot'); if (!b || b.disabled) return;
+    chosen = b.dataset.v; slotInput.value = chosen;
+    grid.querySelectorAll('.bk-slot').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    toStep3.disabled = false;
+  });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!chosen) { show(2); return; }
+    if (!form.reportValidity()) return;
+    const btn = document.getElementById('bk-submit');
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Booking…';
+    try {
+      const r = await fetch('/api/book.php', {method: 'POST', body: new FormData(form), headers: {Accept: 'application/json'}});
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 409) { msg.className = 'msg show err'; msg.textContent = j.error || 'That time has just been taken.'; chosen = null; slotInput.value = ''; show(2); return; }
+      if (!r.ok || !j.ok) throw new Error(j.error || 'Something went wrong');
+      form.querySelectorAll('[data-step]').forEach(f => f.hidden = true);
+      form.querySelector('.bk-steps').hidden = true;
+      msg.className = 'msg show';
+      msg.innerHTML = '<div class="bk-done"><h3>' + (j.confirmed ? 'You\'re booked in' : 'Request sent') + '</h3><p style="margin:0">' + esc(j.when) + ' · ref ' + esc(j.ref) + '</p><p style="margin:0">' +
+        (j.confirmed ? 'A confirmation with directions and a calendar invite is on its way to your email.' : 'Steve will confirm your appointment, usually the same day.') + '</p></div>';
+      msg.scrollIntoView({block: 'center', behavior: 'smooth'});
+    } catch (err) {
+      msg.className = 'msg show err';
+      msg.textContent = 'Sorry, that didn\'t go through: ' + err.message + '. Your details are still filled in, or you can WhatsApp Steve on 07542 039366.';
+    } finally { btn.disabled = false; btn.textContent = label; }
+  });
+})();
 """
 (ROOT / 'assets' / 'js').mkdir(parents=True, exist_ok=True)
 (ROOT / 'assets' / 'js' / 'home.js').write_text(home_js)
@@ -173,8 +296,8 @@ BOOK_BAND = f'''<section class="band book" id="cta" aria-labelledby="book-title"
     <h2 class="disp" id="book-title">Book your<br>session</h2>
     <div class="book-grid">
       <div>
-        <p style="font-size:18px;max-width:46ch;font-weight:600">Send a booking request online or message me on WhatsApp. I'll confirm your slot and send payment details. Nothing to pay upfront.</p>
-        <div class="btns"><a class="btn k" href="/contact-us/#book">Request a booking</a><a class="btn o" href="{WA_BOOK}" target="_blank" rel="noopener">WhatsApp 07542 039366</a></div>
+        <p style="font-size:18px;max-width:46ch;font-weight:600">Pick a time online, or message me on WhatsApp. Nothing to pay upfront: cash or bank transfer on the day.</p>
+        <div class="btns"><a class="btn k" href="/contact-us/#book">Book online</a><a class="btn o" href="{WA_BOOK}" target="_blank" rel="noopener">WhatsApp 07542 039366</a></div>
       </div>
       <dl>
         <dt>Where</dt><dd>{ADDRESS} · <a href="https://www.google.com/maps/search/?api=1&amp;query=White+Horse+Leisure+and+Tennis+Centre+Abingdon+OX14+3PJ" target="_blank" rel="noopener">Directions</a></dd>
@@ -278,7 +401,7 @@ def ticks(items):
 def side_card(label, price, dur, book_text, extra=''):
     return f'''<h2>{label}</h2><div class="price">{price}</div><p class="dur">{dur}</p>
 <dl><dt>Where</dt><dd>{ADDRESS}</dd><dt>Payment</dt><dd>Cash or bank transfer. Nothing to pay when you book.</dd></dl>
-<a class="btn g" href="/contact-us/#book">Request a booking</a>
+<a class="btn g" href="/contact-us/#book">Book online</a>
 <a class="btn o" href="{WA}{book_text}" target="_blank" rel="noopener">Book on WhatsApp</a>{extra}'''
 
 def pills(*items):
@@ -401,7 +524,7 @@ write('/about-us/', page('/about-us/', 'About Steve | Sports Massage Therapist A
 
 # FAQs
 FAQS = [
-    ('How do I book an appointment?', 'Use the <a href="/contact-us/#book">booking request form</a>, or message me directly. WhatsApp on 07542 039366 is best.'),
+    ('How do I book an appointment?', '<a href="/contact-us/#book">Book online</a>: choose your treatment and pick a time. You can also message me on WhatsApp on 07542 039366.'),
     ('How do you take payment?', 'I accept exact cash or bank transfer. Details are sent with your booking confirmation.'),
     ('What should I wear, and how much clothing will I need to remove?', '<ul><li>Your modesty will always be covered by a sarong, and you will never feel exposed at any point during the treatment.</li><li>If you wear a bra, please wear one that unclips at the back.</li><li>If you are uncomfortable removing trousers, please wear tight-fitting sports leggings.</li><li>I use a mixture of massage butter and oil, so wear clothes you don\'t mind getting a bit of residue on.</li><li>If you have long hair, please bring a bobble.</li></ul>'),
     ('What massage products do you use?', 'Shea butter and grapeseed oil.'),
@@ -413,7 +536,7 @@ FAQS = [
     ('What is your cancellation policy?', 'I need at least 24 hours\' notice. After that, full payment will be charged.'),
     ('What if I\'m running late?', 'Please call or message me as soon as possible. I\'ll do my best to give you your full appointment time, but this may not always be possible because of other bookings.'),
     ('Are there circumstances where you would decline treatment?', '<ul><li>I am not yet qualified for pregnancy or oncology massage.</li><li>If you currently have a fever, flu, covid or a bad cold, please rearrange your booking. These are contagious, and massage will make you feel worse.</li><li>If you have just had a vaccine, please wait 3 days.</li><li>Some medical conditions aren\'t suitable for massage, such as deep vein thrombosis, cardiovascular conditions, or if you are currently under medical investigation by a doctor.</li></ul>If you\'re unsure whether any of these apply to you, message or call me.'),
-    ('What is your privacy and data protection policy?', 'At your first appointment I\'ll need to take your personal information as part of your treatment consultation. This is a legal obligation. Your information will not be shared with any third parties. I won\'t add you to mailing lists or contact you unless it\'s about a current or future booking. Your data is destroyed after the period specified by my insurance. If you request a booking online, your details are stored securely and only used to arrange your appointment, and you can ask me to delete them at any time.'),
+    ('What is your privacy and data protection policy?', 'At your first appointment I\'ll need to take your personal information as part of your treatment consultation. This is a legal obligation. Your information will not be shared with any third parties. I won\'t add you to mailing lists or contact you unless it\'s about a current or future booking. Your data is destroyed after the period specified by my insurance. If you book online, your details are stored securely and only used to arrange your appointment, and you can ask me to delete them at any time.'),
 ]
 faq_html = '<div class="faq">' + ''.join(f'<details><summary>{q}</summary><div class="a">{a}</div></details>' for q, a in FAQS) + '</div>'
 faq_schema = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
@@ -425,26 +548,53 @@ write('/faqs/', page('/faqs/', 'FAQs | Sports Massage Abingdon | Team Jonty Mass
   faq_html, img=IMG_GROUP, extra_head=f'<script type="application/ld+json">{json.dumps(faq_schema, ensure_ascii=False)}</script>\n'))
 
 # Contact + booking
-form = f'''<form class="bform" id="book-form" method="post" action="/api/book.php" novalidate>
-  <h2 id="book">Request a booking</h2>
-  <p class="small">Choose a treatment and when suits you. I'll confirm your appointment, usually the same day. No payment is taken now.</p>
-  <div class="r2">
-    <label for="b-name">Name<input id="b-name" name="name" autocomplete="name" required maxlength="100"></label>
-    <label for="b-phone">Mobile<input id="b-phone" name="phone" type="tel" autocomplete="tel" required maxlength="30"></label>
-  </div>
-  <label for="b-email">Email<input id="b-email" name="email" type="email" autocomplete="email" required maxlength="150"></label>
-  <label for="b-treatment">Treatment<select id="b-treatment" name="treatment" required><?php foreach (bookable_treatments() as $slug => $t): ?><option value="<?= h($slug) ?>"><?= h($t['name']) ?> (<?= (int) $t['duration_min'] ?> min, <?= h(money((int) $t['price_pence'])) ?>)</option><?php endforeach; ?><option value="not-sure">Not sure yet</option></select></label>
-  <div class="r2">
-    <label for="b-date">Preferred date (optional)<input id="b-date" name="date" type="date"></label>
-    <label for="b-time">Preferred time<select id="b-time" name="time"><option>Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
-  </div>
-  <label for="b-msg">What's bothering you? (optional)<textarea id="b-msg" name="message" maxlength="2000" placeholder="E.g. right calf tightens on long runs, training for the Oxford Half"></textarea></label>
-  <label class="check" for="b-first"><input id="b-first" name="first_visit" type="checkbox" value="yes">This is my first visit</label>
-  <label class="check" for="b-consent"><input id="b-consent" name="consent" type="checkbox" value="yes" required>I'm happy for Team Jonty Massage to use these details to arrange my appointment. They won't be shared or used for marketing.</label>
-  <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
-  <input type="hidden" name="t" value="">
-  <button class="btn g" type="submit">Request booking</button>
-  <div class="msg<?= isset($_GET['booked']) ? ' show' : (isset($_GET['error']) ? ' show err' : '') ?>" id="book-msg" role="status" aria-live="polite"><?php if (isset($_GET['booked'])): ?>Thanks, your request is in. Steve will confirm your appointment, usually the same day.<?php elseif (isset($_GET['error'])): ?><?= h(mb_substr((string) $_GET['error'], 0, 200)) ?> You can also WhatsApp 07542 039366.<?php endif; ?></div>
+form = '''<form class="bform bk" id="book-form" method="post" action="/api/book.php" novalidate>
+  <h2 id="book">Book an appointment</h2>
+  <noscript><p class="small">Online booking needs JavaScript. Message Steve on WhatsApp on 07542 039366 instead.</p></noscript>
+  <ol class="bk-steps" aria-label="Booking steps"><li data-step-tab="1" aria-current="step">Treatment</li><li data-step-tab="2">Time</li><li data-step-tab="3">Your details</li></ol>
+
+  <fieldset class="bk-step" data-step="1">
+    <legend class="sr">Choose a treatment</legend>
+    <div class="bk-treatments">
+      <?php $i = 0; foreach (bookable_treatments() as $slug => $t): ?>
+        <label class="bk-t"><input type="radio" name="treatment" value="<?= h($slug) ?>" data-first="<?= !empty($t['first_visit_min']) ? (int) $t['first_visit_min'] : '' ?>"<?= $i++ === 0 ? ' checked' : '' ?>>
+          <span class="bk-tn"><?= h($t['name']) ?></span><span class="bk-tm"><?= (int) $t['duration_min'] ?> min</span><span class="bk-tp"><?= h(money((int) $t['price_pence'])) ?></span></label>
+      <?php endforeach; ?>
+    </div>
+    <label class="check" for="b-first" id="b-first-wrap"><input id="b-first" name="first_visit" type="checkbox" value="yes">This is my first visit <span class="small" id="b-first-note"></span></label>
+    <button class="btn g" type="button" data-next="2">Choose a time</button>
+  </fieldset>
+
+  <fieldset class="bk-step" data-step="2" hidden>
+    <legend class="sr">Choose a time</legend>
+    <p class="small" id="bk-intro">Pick a time that suits you.</p>
+    <div class="bk-nav">
+      <button class="btn o bk-arrow" type="button" id="bk-prev" aria-label="Earlier dates">←</button>
+      <span id="bk-range" aria-live="polite"></span>
+      <button class="btn o bk-arrow" type="button" id="bk-next" aria-label="Later dates">→</button>
+    </div>
+    <div class="bk-grid" id="bk-grid" aria-live="polite"><p class="small">Loading times…</p></div>
+    <p class="small" id="bk-jump" hidden></p>
+    <input type="hidden" name="slot" id="b-slot">
+    <div class="bk-row"><button class="btn o" type="button" data-next="1">Back</button><button class="btn g" type="button" data-next="3" id="bk-to3" disabled>Continue</button></div>
+  </fieldset>
+
+  <fieldset class="bk-step" data-step="3" hidden>
+    <legend class="sr">Your details</legend>
+    <p class="bk-summary" id="bk-summary"></p>
+    <div class="r2">
+      <label for="b-name">Name<input id="b-name" name="name" autocomplete="name" required maxlength="100"></label>
+      <label for="b-phone">Mobile<input id="b-phone" name="phone" type="tel" autocomplete="tel" required maxlength="30"></label>
+    </div>
+    <label for="b-email">Email<input id="b-email" name="email" type="email" autocomplete="email" required maxlength="150"></label>
+    <label for="b-msg">What's bothering you? (optional)<textarea id="b-msg" name="message" maxlength="2000" placeholder="E.g. right calf tightens on long runs, training for the Oxford Half"></textarea></label>
+    <label class="check" for="b-consent"><input id="b-consent" name="consent" type="checkbox" value="yes" required>I'm happy for Team Jonty Massage to use these details to arrange my appointment. They won't be shared or used for marketing.</label>
+    <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+    <input type="hidden" name="t" value="">
+    <div class="bk-row"><button class="btn o" type="button" data-next="2">Back</button><button class="btn g" type="submit" id="bk-submit">Book appointment</button></div>
+    <p class="small">No payment is taken now. Payment is cash or bank transfer on the day. Please give 24 hours' notice to cancel.</p>
+  </fieldset>
+  <div class="msg" id="book-msg" role="status" aria-live="polite"></div>
 </form>'''
 contact_main = f'''<div class="cols">
 <div>{form}</div>
@@ -463,7 +613,7 @@ contact_main = f'''<div class="cols">
 write('/contact-us/', page('/contact-us/', 'Book &amp; Contact | Sports Massage Abingdon | Team Jonty Massage',
   'Book a sports massage at White Horse Leisure &amp; Tennis Centre, Abingdon. Request online, WhatsApp 07542 039366 or email info@teamjontymassage.com.',
   'Contact', 'Book &amp;<br><span class="gr">contact</span>',
-  'Request an appointment below, or message me on WhatsApp. No payment is taken when you book.',
+  'Choose a treatment and pick a time that suits you, or message me on WhatsApp. No payment is taken when you book.',
   contact_main, img=IMG_AFTER, pills=pills('<b>WhatsApp</b> 07542 039366', 'By appointment only', 'Abingdon OX14 3PJ'),
   scripts='<script src="/assets/js/contact.js"></script>\n'))
 

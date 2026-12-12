@@ -14,6 +14,21 @@ foreach (calendar_bookings($grid_start->format('Y-m-d'), $grid_end->format('Y-m-
     $by_day[booking_day($b)][] = $b;
 }
 
+// Time off per day
+$off_by_day = [];
+foreach (time_off_between($grid_start->format('Y-m-d') . ' 00:00:00', $grid_end->modify('+1 day')->format('Y-m-d') . ' 00:00:00') as $o) {
+    $s = strtotime($o['start_at']); $e = strtotime($o['end_at']);
+    for ($d = strtotime(date('Y-m-d', $s)); $d < $e; $d = strtotime('+1 day', $d)) {
+        $ds = $d; $de = strtotime('+1 day', $d);
+        $label = ($s <= $ds && $e >= $de) ? 'Off' : 'Off ' . date('G:i', max($s, $ds)) . '–' . date('G:i', min($e, $de));
+        $off_by_day[date('Y-m-d', $d)][] = $label . ($o['reason'] ? ': ' . $o['reason'] : '');
+    }
+}
+function offchip(string $label): string
+{
+    return '<a class="chip c-off" href="/admin/availability.php#off" title="' . h($label) . '">' . h($label) . '</a>';
+}
+
 function chip(array $b): string
 {
     $label = $b['start_at'] ? date('G:i', strtotime($b['start_at'])) . ' ' : ($b['status'] === 'requested' ? 'Req: ' : '');
@@ -39,6 +54,7 @@ admin_header('Calendar', 'calendar', $admin);
     <span><i style="background:var(--pen)"></i>Pending</span>
     <span><i style="background:var(--con)"></i>Confirmed</span>
     <span><i style="background:var(--com)"></i>Completed</span>
+    <span><i style="background:repeating-linear-gradient(45deg,#d9dddb 0 3px,#eef0ef 3px 6px)"></i>Time off</span>
     <a href="/admin/calendar.php?m=<?= h($m) ?><?= $show_cancelled ? '' : '&amp;cancelled=1' ?>"><?= $show_cancelled ? 'Hide' : 'Show' ?> cancelled</a>
   </div>
 </div>
@@ -50,6 +66,7 @@ admin_header('Calendar', 'calendar', $admin);
       $cls = 'day' . ($d->format('m') !== $first->format('m') ? ' out' : '') . ($key === $today ? ' today' : ''); ?>
     <div class="<?= $cls ?>">
       <span class="num"><?= $d->format('j') ?></span>
+      <?php foreach ($off_by_day[$key] ?? [] as $o) echo offchip($o); ?>
       <?php foreach ($by_day[$key] ?? [] as $b) echo chip($b); ?>
     </div>
   <?php endfor; ?>
@@ -59,9 +76,9 @@ admin_header('Calendar', 'calendar', $admin);
   <?php $any = false;
   for ($d = $first; $d <= $last; $d = $d->modify('+1 day')):
       $key = $d->format('Y-m-d');
-      if (empty($by_day[$key])) continue; $any = true; ?>
+      if (empty($by_day[$key]) && empty($off_by_day[$key])) continue; $any = true; ?>
     <div class="aday"><h3><?= h($d->format('l j F')) ?><?= $key === $today ? ' · Today' : '' ?></h3>
-      <div class="list" style="display:grid;gap:6px"><?php foreach ($by_day[$key] as $b) echo chip($b); ?></div></div>
+      <div class="list" style="display:grid;gap:6px"><?php foreach ($off_by_day[$key] ?? [] as $o) echo offchip($o); foreach ($by_day[$key] ?? [] as $b) echo chip($b); ?></div></div>
   <?php endfor; if (!$any): ?><p class="empty">No bookings this month.</p><?php endif; ?>
 </div>
 

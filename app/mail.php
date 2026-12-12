@@ -107,18 +107,20 @@ function mail_new_request_to_steve(array $b): bool
 {
     $link = cfg('site_url') . '/admin/booking.php?id=' . (int) $b['id'];
     $rows = booking_summary_rows($b, true);
-    $html = '<p>A new booking request has come in from the website.</p>' . mail_rows($rows)
+    $confirmed = $b['status'] === 'confirmed';
+    $html = '<p>' . ($confirmed ? 'A new booking has been made on the website. It\'s confirmed and in your calendar.' : 'A new booking request has come in from the website.') . '</p>' . mail_rows($rows)
         . '<p><a href="' . h($link) . '" style="display:inline-block;background:#5cab49;color:#071005;padding:12px 20px;font-weight:bold;text-decoration:none">Open in admin</a></p>'
         . '<p style="font-size:13px;color:#5b6168">Reply to this email to answer ' . h($b['client_name']) . ' directly.</p>';
-    $text = "New booking request from the website.\n\n" . text_rows($rows) . "\nOpen in admin: $link\n";
-    return send_mail((string) cfg('notify_to'), 'New booking request: ' . $b['client_name'] . ', ' . $b['treatment_name'], mail_layout('New booking request', $html), $text, $b['client_email'] ?: null);
+    $text = ($confirmed ? "New confirmed booking from the website." : "New booking request from the website.") . "\n\n" . text_rows($rows) . "\nOpen in admin: $link\n";
+    $subject = ($confirmed ? 'New booking: ' . $b['client_name'] . ', ' . date('D j M g:ia', strtotime($b['start_at'])) : 'New booking request: ' . $b['client_name'] . ', ' . $b['treatment_name']);
+    return send_mail((string) cfg('notify_to'), $subject, mail_layout($confirmed ? 'New booking' : 'New booking request', $html), $text, $b['client_email'] ?: null);
 }
 
 function mail_request_received(array $b): bool
 {
     $first = explode(' ', trim($b['client_name']))[0];
     $rows = booking_summary_rows($b);
-    $html = '<p>Hi ' . h($first) . ',</p><p>Thanks for your booking request. I\'ll check my diary and confirm your appointment, usually the same day.</p>'
+    $html = '<p>Hi ' . h($first) . ',</p><p>Thanks for your booking request. I\'ll confirm your appointment, usually the same day.</p>'
         . mail_rows($rows)
         . '<p>No payment is taken now. Payment details will come with your confirmation.</p><p>If anything changes, just reply to this email or message me on WhatsApp on 07542 039366.</p><p>Steve<br>Team Jonty Massage</p>';
     $text = "Hi $first,\n\nThanks for your booking request. I'll check my diary and confirm your appointment, usually the same day.\n\n" . text_rows($rows)

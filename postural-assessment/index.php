@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/site.css?v=0630fb14">
+<link rel="stylesheet" href="/assets/css/site.css?v=52227915">
 </head>
 <body class="inner">
 <header class="top" id="top">
@@ -44,7 +44,7 @@
 <ul class="ticks"><li>A clear idea of what's causing the problem</li><li>A sports massage plan tailored to you</li><li>Simple things you can do at home</li><li>No obligation to book anything else</li></ul>
 <p>It's included free with your first <a href="/sports-massage/">sports massage</a>. You can also book one on its own, with no obligation to book further treatment.</p></div><aside class="side"><h2>Postural assessment</h2><div class="price"><?= h(price('postural-assessment')) ?></div><p class="dur"><?= (int) tr('postural-assessment')['duration_min'] ?> minutes</p>
 <dl><dt>Where</dt><dd>White Horse Leisure &amp; Tennis Centre, Audlett Drive, Abingdon, OX14 3PJ</dd><dt>Payment</dt><dd>Cash or bank transfer. Nothing to pay when you book.</dd></dl>
-<a class="btn g" href="/contact-us/#book">Request a booking</a>
+<a class="btn g" href="/contact-us/#book">Book online</a>
 <a class="btn o" href="https://wa.me/447542039366?text=Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20postural%20assessment" target="_blank" rel="noopener">Book on WhatsApp</a></aside></div>
   </div>
 </section>
@@ -53,8 +53,8 @@
     <h2 class="disp" id="book-title">Book your<br>session</h2>
     <div class="book-grid">
       <div>
-        <p style="font-size:18px;max-width:46ch;font-weight:600">Send a booking request online or message me on WhatsApp. I'll confirm your slot and send payment details. Nothing to pay upfront.</p>
-        <div class="btns"><a class="btn k" href="/contact-us/#book">Request a booking</a><a class="btn o" href="https://wa.me/447542039366?text=Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20massage" target="_blank" rel="noopener">WhatsApp 07542 039366</a></div>
+        <p style="font-size:18px;max-width:46ch;font-weight:600">Pick a time online, or message me on WhatsApp. Nothing to pay upfront: cash or bank transfer on the day.</p>
+        <div class="btns"><a class="btn k" href="/contact-us/#book">Book online</a><a class="btn o" href="https://wa.me/447542039366?text=Hi%20Steve%2C%20I%27d%20like%20to%20book%20a%20massage" target="_blank" rel="noopener">WhatsApp 07542 039366</a></div>
       </div>
       <dl>
         <dt>Where</dt><dd>White Horse Leisure &amp; Tennis Centre, Audlett Drive, Abingdon, OX14 3PJ · <a href="https://www.google.com/maps/search/?api=1&amp;query=White+Horse+Leisure+and+Tennis+Centre+Abingdon+OX14+3PJ" target="_blank" rel="noopener">Directions</a></dd>

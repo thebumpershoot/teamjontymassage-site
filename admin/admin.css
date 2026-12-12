@@ -107,3 +107,4 @@ textarea{min-height:100px;resize:vertical}
 @media(max-width:900px){.price-row{grid-template-columns:repeat(2,minmax(0,1fr))}.price-row .wide{grid-column:1/-1}}
 .money{position:relative}.money input{padding-left:26px}.money::before{content:"£";position:absolute;left:11px;bottom:11px;font-weight:700;color:var(--mute)}
 .muted{color:var(--mute)}
+.chip.c-off{background:repeating-linear-gradient(45deg,#e4e7e6 0 4px,#f1f3f2 4px 8px);color:#4b5157;font-weight:600}

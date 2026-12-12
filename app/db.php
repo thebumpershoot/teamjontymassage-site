@@ -126,6 +126,27 @@ function db_migrate(): void
             sort_order INT NOT NULL DEFAULT 0,
             created_at DATETIME NOT NULL
         )$tail",
+        "CREATE TABLE IF NOT EXISTS availability_hours (
+            id $id,
+            weekday TINYINT NOT NULL,
+            start_time CHAR(5) NOT NULL,
+            end_time CHAR(5) NOT NULL
+        )$tail",
+        "CREATE TABLE IF NOT EXISTS availability_days (
+            id $id,
+            day DATE NOT NULL,
+            start_time CHAR(5) NOT NULL,
+            end_time CHAR(5) NOT NULL,
+            note VARCHAR(200) NOT NULL DEFAULT ''
+        )$tail",
+        "CREATE TABLE IF NOT EXISTS time_off (
+            id $id,
+            start_at DATETIME NOT NULL,
+            end_at DATETIME NOT NULL,
+            reason VARCHAR(200) NOT NULL DEFAULT '',
+            source VARCHAR(20) NOT NULL DEFAULT 'manual',
+            created_at DATETIME NOT NULL
+        )$tail",
         "CREATE TABLE IF NOT EXISTS throttle (
             id $id,
             bucket VARCHAR(20) NOT NULL,
@@ -143,6 +164,8 @@ function db_migrate(): void
         ['throttle', 'idx_throttle', 'bucket, key_hash, at'],
         ['content_posts', 'idx_cposts_plan', 'plan_id, sort_order'],
         ['content_media', 'idx_cmedia_post', 'post_id, sort_order'],
+        ['time_off', 'idx_timeoff', 'start_at, end_at'],
+        ['availability_days', 'idx_availdays', 'day'],
     ];
     foreach ($indexes as [$t, $name, $cols]) {
         try {
@@ -153,7 +176,7 @@ function db_migrate(): void
     }
 }
 
-const TJM_SCHEMA_VERSION = '2';
+const TJM_SCHEMA_VERSION = '3';
 
 /** Runs migrations once after an update that adds tables. Cheap on every other request. */
 function ensure_schema(): void
@@ -168,6 +191,7 @@ function ensure_schema(): void
         // meta table missing: older install
     }
     db_migrate();
+    if (function_exists('seed_availability')) seed_availability();
     db()->prepare('DELETE FROM meta WHERE k = ?')->execute(['schema']);
     db()->prepare('INSERT INTO meta (k, v) VALUES (?, ?)')->execute(['schema', TJM_SCHEMA_VERSION]);
 }
